@@ -36,7 +36,7 @@ const CONFIG = {
   ENDSPACE_LOADING_COVER: true, // 是否显示加载动画
   
   // 加载动画显示的站点名称 (右侧竖排大字)
-  ENDSPACE_LOADING_SITE_NAME: 'TOK12北美学习和家庭教育讨论', // 站点名称，显示在加载动画右侧
+  ENDSPACE_LOADING_SITE_NAME: 'TOK12加拿大就学和成长', // 站点名称，显示在加载动画右侧
   
   // 加载进度文字 (不同阶段)
   ENDSPACE_LOADING_TEXT_INIT: 'INITIALIZING', // 初始化阶段显示的文字
@@ -63,7 +63,7 @@ const CONFIG = {
   // 水印文字配置 (Watermark Text)
   // ============================================
   // 首页标题栏背景滚动水印文字（大字循环动画）
-  ENDSPACE_BANNER_WATERMARK_TEXT: 'TOK12北美学习和家庭教育讨论',
+  ENDSPACE_BANNER_WATERMARK_TEXT: 'TOK12加拿大就学和成长',
   // 文章详情页右上角水印文字
   ENDSPACE_ARTICLE_WATERMARK_TEXT: 'TOK12',
 
