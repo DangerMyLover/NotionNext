@@ -7,8 +7,8 @@ const planning = '/planning'
 
 // 暂无对应 Page 时留空。配套的 index.js 会显示收费弹窗及可展开的回顾说明。
 // 日后发布独立页面后再填入实际的 /slug。
-const fees = ''
-const followUp = ''
+const fees = '/fees'
+const followUp = '/followUp'
 
 // 选填公开预约页的完整 HTTPS 网址。没有预约页时仅显示服务说明，不收集资料。
 const booking = (process.env.NEXT_PUBLIC_TOK12_BOOKING_URL || '').trim()
@@ -96,7 +96,7 @@ const CONFIG = {
   LANDING_PRICING_2_URL: planning,
 
   LANDING_PRICING_3_TITLE: '规划追踪与调整',
-  LANDING_PRICING_3_PRICE: '自愿订阅',
+  LANDING_PRICING_3_PRICE: '按年订阅',
   LANDING_PRICING_3_CONTENT: '适合已完成初始规划的家庭,与学生定期回顾,听取家长的观察,更新计划并注明调整理由,约定下次回顾重点',
   LANDING_PRICING_3_BUTTON: '了解后续回顾',
   LANDING_PRICING_3_URL: followUp,
