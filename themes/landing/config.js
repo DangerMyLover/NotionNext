@@ -1,8 +1,8 @@
 const CONFIG = {
-  LANDING_COLOR_PRIMARY: '#ef4444',
+  LANDING_COLOR_PRIMARY: '#164B33',
 
 
-  LANDING_HEADER_BUTTON_1_TITLE: 'Github开源',
+  LANDING_HEADER_BUTTON_1_TITLE: '关于我',
   LANDING_HEADER_BUTTON_1_URL: 'https://github.com/notionnext-org/NotionNext',
 
   LANDING_HEADER_BUTTON_2_TITLE: '作者博客',
