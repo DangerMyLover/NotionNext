@@ -2,7 +2,7 @@
 // Notion 单页用 / 加 slug。下列路径沿用访问者当前的域名。
 const about = '/about'
 const philosophy = '/philosophy'
-const family = '/family'
+const family = '/counselling'
 const planning = '/planning'
 
 // 暂无对应 Page 时留空。配套的 index.js 会显示收费弹窗及可展开的回顾说明。
@@ -87,7 +87,7 @@ const CONFIG = {
   LANDING_PRICING_1_PRICE: '按次收费',
   LANDING_PRICING_1_CONTENT: '适合幼儿园至十二年级家庭,聚焦一个具体问题,讨论可行的做法和资源,一份简短的行动建议',
   LANDING_PRICING_1_BUTTON: '了解单次咨询',
-  LANDING_PRICING_1_URL: family,
+  LANDING_PRICING_1_URL: counselling,
 
   LANDING_PRICING_2_TITLE: '初始教育规划',
   LANDING_PRICING_2_PRICE: '一次性收费',
