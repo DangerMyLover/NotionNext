@@ -2,7 +2,7 @@
 // Notion 单页用 / 加 slug。下列路径沿用访问者当前的域名。
 const about = '/about'
 const philosophy = '/philosophy'
-const family = '/counselling'
+const counselling = '/counselling'
 const planning = '/planning'
 
 // 暂无对应 Page 时留空。配套的 index.js 会显示收费弹窗及可展开的回顾说明。
