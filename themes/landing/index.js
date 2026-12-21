@@ -192,7 +192,7 @@ function Header ({ menu, onOpen }) {
       }}>
         <a className='tb-brand' href='/' onClick={close}>
           <img src={safeLink(field('TESTIMONIALS_AVATAR'))} alt='' width='44' height='44' />
-          <span>{field('TESTIMONIALS_NICKNAME')}<small>TOK12 · TORONTO</small></span>
+          <span>{field('SITE_NAME')}<small>{field('SITE_SUBTITLE')}</small></span>
         </a>
         <button ref={mobileTrigger} className='tb-menu' type='button' aria-expanded={open}
           aria-controls='tb-navigation' onClick={() => {
