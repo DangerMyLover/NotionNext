@@ -71,6 +71,10 @@ const Tok12Style = () => (
       border-radius: 50%;
       width: 44px;
       height: 44px;
+      background-color: #ffffff;
+      object-fit: contain;
+      padding: 3px;
+      box-sizing: border-box;
     }
     .tb-site .tb-brand small {
       display: block;
