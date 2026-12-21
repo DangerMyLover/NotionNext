@@ -18,6 +18,10 @@ const redirect = (process.env.NEXT_PUBLIC_POST_REDIRECT_URL || '').trim()
 const CONFIG = {
   LANDING_COLOR_PRIMARY: '#164B33',
 
+  // 页首品牌，与个人署名分开设置
+  LANDING_SITE_NAME: 'TOK12',
+  LANDING_SITE_SUBTITLE: '加拿大就学与成长',
+
   // 页首
   LANDING_HEADER_BUTTON_1_TITLE: '关于我',
   LANDING_HEADER_BUTTON_1_URL: about,
