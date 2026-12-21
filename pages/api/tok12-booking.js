@@ -29,6 +29,14 @@ function validGuest (body) {
   } catch { return null }
 }
 
+function envValue (value) {
+  const text = (value || '').trim()
+  if (text.length >= 2 && (text[0] === '"' || text[0] === "'") && text.endsWith(text[0])) {
+    return text.slice(1, -1).trim()
+  }
+  return text
+}
+
 export default async function handler (req, res) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0')
   const fail = (status, code) => res.status(status).json({ ok: false, code })
@@ -37,11 +45,22 @@ export default async function handler (req, res) {
     res.setHeader('Allow', 'GET, POST')
     return fail(405, 'method')
   }
-  const url = (process.env.TOK12_SCRIPT_URL || '').trim()
-  const secret = (process.env.TOK12_SCRIPT_SECRET || '').trim()
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url) || secret.length < 32) {
+  // Never log the URL, the credential, the request body or Google's response.
+  const setupError = reason => {
+    console.error('[TOK12] ' + reason)
     return fail(503, 'setup')
   }
+  const rawUrl = envValue(process.env.TOK12_SCRIPT_URL)
+  const secret = envValue(process.env.TOK12_SCRIPT_SECRET)
+  if (!rawUrl && !secret) return setupError('ENV_MISSING')
+  if (!rawUrl) return setupError('URL_MISSING')
+  // Reconstruct only the canonical Google web app URL. No arbitrary hosts,
+  // query parameters, credentials, editor links or test deployments.
+  const match = /^https:\/\/script\.google\.com\/macros\/(?:u\/\d+\/)?s\/([\w-]+)\/exec\/?$/.exec(rawUrl)
+  if (!match) return setupError('URL_INVALID')
+  const url = 'https://script.google.com/macros/s/' + match[1] + '/exec'
+  if (!secret) return setupError('SECRET_MISSING')
+  if (secret.length < 32 || /\s/.test(secret)) return setupError('SECRET_INVALID')
   const payload = { secret, action: writing ? 'book' : 'slots' }
   if (writing) {
     if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return fail(415, 'invalid')
@@ -61,10 +80,14 @@ export default async function handler (req, res) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload), signal: AbortSignal.timeout(24000)
     })
-    if (!reply.ok) return fail(503, 'service')
+    if (!reply.ok) {
+      console.error('[TOK12] SCRIPT_HTTP_' + reply.status)
+      return fail(503, 'service')
+    }
     const data = await reply.json()
     if (!data.ok) {
-      const codes = { busy: 409, invalid: 400, limit: 429, setup: 503, wait: 503, mail: 503, duplicate: 409 }
+      if (data.code === 'setup') return setupError('SCRIPT_SECRET_REJECTED')
+      const codes = { busy: 409, invalid: 400, limit: 429, wait: 503, mail: 503, duplicate: 409 }
       const code = Object.hasOwn(codes, data.code) ? data.code : 'service'
       return fail(codes[code] || 503, code)
     }
@@ -74,5 +97,8 @@ export default async function handler (req, res) {
     }
     if (!Array.isArray(data.slots) || data.duration !== 20) return fail(503, 'service')
     return res.status(200).json({ ok: true, slots: data.slots.filter(Number.isSafeInteger), duration: 20 })
-  } catch { return fail(503, 'service') }
+  } catch (error) {
+    console.error(error instanceof SyntaxError ? '[TOK12] SCRIPT_NON_JSON' : '[TOK12] SCRIPT_UNREACHABLE')
+    return fail(503, 'service')
+  }
 }
