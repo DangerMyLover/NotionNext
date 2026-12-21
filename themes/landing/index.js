@@ -192,7 +192,10 @@ function Header ({ menu, onOpen }) {
       }}>
         <a className='tb-brand' href='/' onClick={close}>
           <img src={safeLink(field('TESTIMONIALS_AVATAR'))} alt='' width='44' height='44' />
-          <span>{field('SITE_NAME')}<small>{field('SITE_SUBTITLE')}</small></span>
+          <span>
+            {field('SITE_NAME')}
+            <small>{field('SITE_SUBTITLE')}</small>
+          </span>
         </a>
         <button ref={mobileTrigger} className='tb-menu' type='button' aria-expanded={open}
           aria-controls='tb-navigation' onClick={() => {
@@ -358,50 +361,75 @@ function PersonalNote () {
   )
 }
 
-// 使用 NotionNext 产生的 href，保留分类前缀、语言及自定义路由。
-// 仅在传入的记录有 slug 且没有 href 时，使用本库配置的三个分类路径。
-const categoryPrefixes = { 数据: 'statistics', 经验: 'experiences', 活动: 'events' }
+// 优先采用 NotionNext 生成的文章路径。只有缺少链接时才从 slug 构造。
 function articleLink (post, category) {
   if (post.href || post.urlPath) return safeLink(post.href || post.urlPath, '')
   const slug = String(post.slug || '').trim()
-  if (!slug || slug.includes('..') || slug.includes(':') || slug.startsWith('#')) return ''
+  if (!slug || slug.includes('..') || /[:?#\\]/.test(slug)) return ''
   if (slug.startsWith('/')) return safeLink(slug, '')
   if (slug.includes('/')) return safeLink('/' + slug, '')
-  const prefix = Object.prototype.hasOwnProperty.call(categoryPrefixes, category) ? categoryPrefixes[category] : ''
-  return prefix ? '/' + prefix + '/' + encodeURIComponent(slug) : ''
+  const configured = siteConfig('POST_URL_PREFIX') ?? 'article'
+  let prefix = String(configured).replace(/^\/+|\/+$/g, '')
+  if (prefix === '%category%') {
+    let map = siteConfig('POST_URL_PREFIX_MAPPING_CATEGORY')
+    if (typeof map === 'string') {
+      try { map = JSON.parse(map) } catch { map = null }
+    }
+    prefix = typeof map?.[category] === 'string' ? map[category] : 'article'
+  }
+  if (!/^[\p{L}\p{N}_/-]*$/u.test(prefix)) prefix = 'article'
+  return safeLink('/' + (prefix ? prefix + '/' : '') + encodeURIComponent(slug), '')
 }
 
-function isDemoPost (post, href) {
-  const slug = String(post.slug || href).split(/[?#]/)[0].split('/').filter(Boolean).pop() || ''
-  const title = post.title.trim()
-  return (slug === 'guide' && title === '模板说明') ||
-    (/^example-(?:[1-9]|10)$/.test(slug) && /^(示例文章|加锁文章|EMPTY-ARTICLE|绑定成功测试|空白文章)/.test(title))
+function articleRows (input, depth = 0) {
+  if (!input || typeof input !== 'object' || depth > 8) return []
+  const descend = value => articleRows(value, depth + 1)
+  if (Array.isArray(input)) return input.flatMap(descend)
+  if (input.href || input.slug || input.urlPath) {
+    return typeof input.title === 'string' ? [input] : []
+  }
+  // 兼容年月字典、嵌套分组、[月份, 文章数组]，不遍历文章正文或关联页面。
+  const groups = Object.entries(input).filter(([key, value]) =>
+    value && typeof value === 'object' &&
+    (Array.isArray(value) || /^(posts|articles|items|list|data|archivePosts|months|\d{1,4}.*)$/.test(key)))
+  return groups.flatMap(([, value]) => descend(value))
 }
 
-function articleRows (input) {
-  if (!input || typeof input !== 'object') return []
-  if (Array.isArray(input)) return input.flatMap(articleRows)
-  if (Array.isArray(input.posts)) return input.posts.flatMap(articleRows)
-  if (Array.isArray(input.articles)) return input.articles.flatMap(articleRows)
-  if (Array.isArray(input.items)) return input.items.flatMap(articleRows)
-  if (typeof input.title === 'string') return [input]
-  return Object.values(input).filter(Array.isArray).flatMap(articleRows)
+function labelText (value) {
+  return plain(typeof value === 'string' ? value : value?.name || value?.title || value?.value).trim()
 }
 
-function articles (...sources) {
+function collectPosts (sources, showExamples) {
   const seen = new Set()
-  return sources.flatMap(articleRows).flatMap(post => {
-    if (!post.title.trim() || (post.type && post.type !== 'Post')) return []
-    if (post.status && post.status !== 'Published') return []
-    if (post.password || post.lock || post.hidden) return []
-    const category = plain(post.category?.name || post.category)
+  const blocked = new Set()
+  const list = []
+  for (const post of sources.flatMap(source => articleRows(source))) {
+    if (!post.title.trim() || (post.type && post.type !== 'Post')) continue
+    const category = labelText(post.category)
     const href = articleLink(post, category)
-    if (!href || href === '/' || href.startsWith('#') || seen.has(href) || isDemoPost(post, href)) return []
+    if (!href || href === '/' || href.startsWith('#')) continue
+    const slug = String(post.slug || href).split(/[?#]/)[0].split('/').filter(Boolean).pop() || ''
+    const title = post.title.trim()
+    // 某些路由会精简掉锁定字段，另行排除已知的加锁模板。
+    if ((post.status && post.status !== 'Published') || post.password || post.lock ||
+      post.locked || post.isLocked || post.hasPassword || post.hidden ||
+      (slug === 'example-2' && title.startsWith('加锁文章'))) {
+      blocked.add(href)
+      continue
+    }
+    const example = (slug === 'guide' && title === '模板说明') ||
+      (/^example-(?:[1-9]|10)$/.test(slug) && /^(示例文章|加锁文章|EMPTY-ARTICLE|绑定成功测试|空白文章)/.test(title))
+    if ((!showExamples && example) || seen.has(href)) continue
     seen.add(href)
     const tags = Array.isArray(post.tagItems) && post.tagItems.length ? post.tagItems : post.tags
-    return [{ title: post.title, href, category,
-      tags: Array.isArray(tags) ? tags.map(t => plain(t?.name || t)).filter(Boolean) : [] }]
-  })
+    list.push({ title, href, category, tags: Array.isArray(tags) ? tags.map(labelText).filter(Boolean) : [] })
+  }
+  return list.filter(p => !blocked.has(p.href))
+}
+
+// 首页保持原有规则，不展示模板。
+function articles (...sources) {
+  return collectPosts(sources, false)
 }
 
 function PostLinks ({ list }) {
@@ -490,40 +518,93 @@ function LayoutSlug (props) {
   )
 }
 
-// 站内筛选仅覆盖路由实际传入的文章，避免误称全站搜索。
-function Collection ({ posts, archivePosts, mode, title, keyword }) {
+// 分类和标签首页有时只有选项与最近文章。此时复用本站公开归档的
+// Pages Router 数据。请求失败时仍可通过 NotionNext 原生分类和标签链接浏览。
+async function readArchive (signal) {
+  const next = window.__NEXT_DATA__
+  if (!next?.buildId) throw new Error('No page data')
+  const locale = next.locale ? encodeURIComponent(next.locale) + '/' : ''
+  const url = '/_next/data/' + encodeURIComponent(next.buildId) + '/' + locale + 'archive.json'
+  const res = await fetch(url, { signal, mode: 'same-origin', credentials: 'omit' })
+  if (!res.ok) throw new Error('Archive unavailable')
+  const data = (await res.json())?.pageProps
+  if (!data || !articleRows([data.archivePosts, data.posts]).length) throw new Error('No archive')
+  return [data.archivePosts, data.posts]
+}
+
+function Collection (props) {
+  const { mode, title, posts, archivePosts, latestPosts, keyword, categoryOptions, tagOptions } = props
   const router = useRouter()
+  const isIndex = mode === 'category' || mode === 'tag'
   const initial = mode === 'search' ? plain(keyword || router.query?.keyword || router.query?.q) : ''
   const [term, setTerm] = useState(initial)
   const [group, setGroup] = useState('')
+  const [remote, setRemote] = useState(null)
+  // 测试结束后可在 config.js 的 CONFIG 中添加 LANDING_SHOW_EXAMPLE_POSTS: false,
+  const exampleSetting = String(field('SHOW_EXAMPLE_POSTS')).trim().toLowerCase()
+  const showExamples = mode !== 'search' && !['false', '0'].includes(exampleSetting)
+  const hasArchive = articleRows(archivePosts).length > 0
+  const postTotal = articleRows(posts).length
+  const needsArchive = isIndex && !hasArchive && (!postTotal || Number(props.postCount) > postTotal)
   useEffect(() => { setTerm(initial); setGroup('') }, [initial, router.asPath, mode])
-  const list = mode === 'archive' ? articles(archivePosts, posts) : articles(posts)
-  const labels = p => mode === 'tag' ? p.tags : mode === 'category' ? [p.category] : []
-  const options = [...new Set(list.flatMap(labels).filter(Boolean))]
+  useEffect(() => {
+    if (!needsArchive) return
+    const controller = new AbortController()
+    let active = true
+    setRemote(null)
+    const timeout = window.setTimeout(() => controller.abort(), 9000)
+    readArchive(controller.signal)
+      .then(rows => { if (active) setRemote(rows) })
+      .catch(() => { if (active) setRemote(false) })
+      .finally(() => window.clearTimeout(timeout))
+    return () => {
+      active = false
+      window.clearTimeout(timeout)
+      controller.abort()
+    }
+  }, [needsArchive, mode])
+
+  const sources = isIndex || mode === 'archive' ? [archivePosts, posts] : [posts]
+  if (needsArchive && remote) sources.unshift(...remote)
+  if ((isIndex || mode === 'archive') && !sources.some(s => articleRows(s).length)) sources.push(latestPosts)
+  const list = collectPosts(sources, showExamples)
+  const labels = p => mode === 'tag'
+    ? (p.tags.length ? p.tags : ['无标签'])
+    : mode === 'category' ? [p.category || '未分类'] : []
+  const choices = mode === 'tag' ? tagOptions : categoryOptions
+  const native = isIndex && Array.isArray(choices) ? choices.map(labelText).filter(Boolean) : []
+  const present = new Set(list.flatMap(labels))
+  // 若归档只给出标题和链接，保留原生分类与标签入口。
+  const hasLabels = list.some(p => mode === 'tag' ? p.tags.length : p.category)
+  const options = [...new Set([...native, ...present])].filter(s =>
+    present.has(s) || !hasLabels || (needsArchive && !remote))
   const query = term.trim().toLowerCase()
   const matches = list.filter(p =>
     (!group || labels(p).includes(group)) &&
     [p.title, p.category, ...p.tags].join(' ').toLowerCase().includes(query))
+  const loading = needsArchive && remote === null
   return (
     <main className='tb-main tb-wrap tb-section tb-empty'>
       <p className='tb-kicker'>Tedious Bee · TOK12</p>
       <h1>{title}</h1>
       {list.length > 0 && (
-        <>
-          <label className='tb-search'>在本页按标题、分类或标签查找
-            <input type='search' value={term} onChange={e => setTerm(e.target.value)} />
-          </label>
-          {options.length > 0 && <div className='tb-filters'>
-            {['', ...options].map(s => (
-              <button key={s} type='button' aria-pressed={group === s} onClick={() => setGroup(s)}>
-                {s || '全部'}
-              </button>
-            ))}
-          </div>}
-          {matches.length ? <PostLinks list={matches} /> : <p role='status'>本页没有匹配的文章。</p>}
-        </>
+        <label className='tb-search'>在本页按标题、分类或标签查找
+          <input type='search' value={term} onChange={e => setTerm(e.target.value)} />
+        </label>
       )}
-      {!list.length && <p>这里暂时没有可显示的文章。欢迎先了解教育规划。</p>}
+      {options.length > 0 && <div className='tb-filters' style={{ flexWrap: 'wrap' }}>
+        <button type='button' aria-pressed={!group} onClick={() => setGroup('')}>全部</button>
+        {options.map(s => present.has(s) && !(needsArchive && !remote && native.includes(s))
+          ? <button key={s} type='button' aria-pressed={group === s} onClick={() => setGroup(s)}>{s}</button>
+          : <a key={s} className='tb-link' href={'/' + mode + '/' + encodeURIComponent(s)}>{s}</a>)}
+      </div>}
+      {loading && <p role='status'>正在读取完整归档…</p>}
+      {needsArchive && remote === false && (
+        <p role='status'>完整归档暂未载入。可以从下方的文章归档继续浏览。</p>
+      )}
+      {matches.length > 0
+        ? <PostLinks list={matches} />
+        : !loading && <p role='status'>{list.length ? '本页没有匹配的文章。' : '这里暂时没有可显示的文章。'}</p>}
       <div className='tb-actions'>
         {mode === 'archive'
           ? <a className='tb-link' href='/'>返回首页</a>
