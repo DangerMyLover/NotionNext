@@ -9,6 +9,7 @@ import NotionPage from '@/components/NotionPage'
 import { siteConfig } from '@/lib/config'
 import CONFIG from './config'
 import { Tok12Style } from './style'
+import Tok12Story from './components/Tok12Story'
 
 const Newsletter = dynamic(() => import('./components/Newsletter'), { ssr: true })
 const ids = [1, 2, 3]
@@ -509,6 +510,19 @@ function LayoutSlug (props) {
   }, [asPath, isReady, isFallback, target, post, lock, delay, router])
 
   if (!post && !lock) return <Loading />
+  // 只替换公开 /about 的正文，沿用 LayoutBase 的菜单和页脚。
+  const path = String(asPath || '').split(/[?#]/)[0].replace(/\/+$/, '')
+  const slug = String(post?.slug || '').replace(/^\/+|\/+$/g, '')
+  const about = path === '/about' || ((!asPath || path === '/[slug]') && slug === 'about')
+  if (post && !lock && !isFallback && about && !target && String(field('STORY_ENABLE')).toLowerCase() !== 'false') {
+    return (
+      <Tok12Story
+        philosophy={safeLink(field('HERO_BUTTON_2_LINK'), '/philosophy')}
+        booking={safeLink(process.env.NEXT_PUBLIC_TOK12_BOOKING_URL, '/booking')}
+      />
+    )
+  }
+
   return (
     <div id='container-inner' className='mx-auto max-w-screen-lg px-5 py-10 md:p-12'>
       <div id='article-wrapper'>
