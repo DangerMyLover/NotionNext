@@ -10,6 +10,7 @@ import { siteConfig } from '@/lib/config'
 import CONFIG from './config'
 import { Tok12Style } from './style'
 import Tok12Story from './components/Tok12Story'
+import Tok12Philosophy from './components/Tok12Philosophy'
 
 const Newsletter = dynamic(() => import('./components/Newsletter'), { ssr: true })
 const ids = [1, 2, 3]
@@ -510,9 +511,19 @@ function LayoutSlug (props) {
   }, [asPath, isReady, isFallback, target, post, lock, delay, router])
 
   if (!post && !lock) return <Loading />
-  // 只替换公开 /about 的正文，沿用 LayoutBase 的菜单和页脚。
+  // 只替换公开 /about 和 /philosophy 的正文，沿用 LayoutBase 的菜单和页脚。
   const path = String(asPath || '').split(/[?#]/)[0].replace(/\/+$/, '')
   const slug = String(post?.slug || '').replace(/^\/+|\/+$/g, '')
+  const philosophy = path === '/philosophy' || ((!asPath || path === '/[slug]') && slug === 'philosophy')
+  if (post && !lock && !isFallback && philosophy && !target && String(field('PHILOSOPHY_ENABLE')).trim().toLowerCase() !== 'false') {
+    return (
+      <Tok12Philosophy
+        story={safeLink(field('HEADER_BUTTON_1_URL'), '/about')}
+        booking={safeLink(process.env.NEXT_PUBLIC_TOK12_BOOKING_URL, '/booking')}
+      />
+    )
+  }
+
   const about = path === '/about' || ((!asPath || path === '/[slug]') && slug === 'about')
   if (post && !lock && !isFallback && about && !target && String(field('STORY_ENABLE')).toLowerCase() !== 'false') {
     return (
