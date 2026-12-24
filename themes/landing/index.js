@@ -11,6 +11,7 @@ import CONFIG from './config'
 import { Tok12Style } from './style'
 import Tok12Story from './components/Tok12Story'
 import Tok12Philosophy from './components/Tok12Philosophy'
+import Tok12Counselling from './components/Tok12Counselling'
 
 const Newsletter = dynamic(() => import('./components/Newsletter'), { ssr: true })
 const ids = [1, 2, 3]
@@ -29,6 +30,17 @@ function safeLink (value, fallback = '/') {
   } catch {
     return fallback
   }
+}
+
+// 兼容早期模板的 /family 默认值，保留自定义服务链接。
+function counsellingEnabled () {
+  return String(field('COUNSELLING_ENABLE')).trim().toLowerCase() !== 'false'
+}
+
+function serviceLink (index) {
+  const href = safeLink(field('PRICING_' + index + '_URL'), '')
+  if (index === 1 && counsellingEnabled() && /^\/family\/?$/.test(href)) return '/counselling'
+  return href
 }
 
 // 读取 NotionNext 已为本次请求整理好的导航，不在浏览器里查询 Notion。
@@ -106,7 +118,7 @@ function navigation ({ customMenu, customNav }) {
   const defaults = [
     [field('HEADER_BUTTON_1_TITLE'), safeLink(field('HEADER_BUTTON_1_URL'))],
     ['我的教育理念', safeLink(field('HERO_BUTTON_2_LINK'))],
-    ['家庭教育咨询', safeLink(field('PRICING_1_URL'))],
+    ['家庭教育咨询', serviceLink(1) || '/'],
     ['教育规划', safeLink(field('PRICING_2_URL'))]
   ]
   for (const [title, href] of defaults) {
@@ -237,7 +249,7 @@ function LayoutBase ({ children, customMenu, customNav }) {
           <span>Tedious Bee · TOK12</span>
           <a href={safeLink(field('HEADER_BUTTON_1_URL'))}>关于我</a>
           <a href={safeLink(field('HERO_BUTTON_2_LINK'))}>我的教育理念</a>
-          <a href={safeLink(field('PRICING_1_URL'))}>家庭教育咨询</a>
+          <a href={serviceLink(1) || '/'}>家庭教育咨询</a>
           <a href={safeLink(field('PRICING_2_URL'))}>教育规划</a>
           <a href={safeLink(field('ARCHIVE_URL'))}>文章归档</a>
           <FeeAction onOpen={showFees} />
@@ -321,7 +333,7 @@ function Services ({ fees = false, inDialog = false }) {
             const key = (fees ? 'PRICING_' : 'FEATURES_CARD_') + i
             const priceKey = 'PRICING_' + i
             const anchor = ['family', 'planning', 'follow-up'][i - 1]
-            const link = safeLink(field(priceKey + '_URL'), '')
+            const link = serviceLink(i)
             return (
               <div key={i} className='tb-col' id={fees && !inDialog ? anchor : undefined}>
                 <h3>{field(key + '_TITLE')}</h3>
@@ -511,9 +523,19 @@ function LayoutSlug (props) {
   }, [asPath, isReady, isFallback, target, post, lock, delay, router])
 
   if (!post && !lock) return <Loading />
-  // 只替换公开 /about 和 /philosophy 的正文，沿用 LayoutBase 的菜单和页脚。
+  // 只替换公开 /about、/philosophy 和 /counselling 的正文，沿用 LayoutBase 的菜单和页脚。
   const path = String(asPath || '').split(/[?#]/)[0].replace(/\/+$/, '')
   const slug = String(post?.slug || '').replace(/^\/+|\/+$/g, '')
+  const counselling = path === '/counselling' || ((!asPath || path === '/[slug]') && slug === 'counselling')
+  if (post && !lock && !isFallback && counselling && !target && counsellingEnabled()) {
+    return (
+      <Tok12Counselling
+        fees={safeLink(field('FEES_URL'), '/fees')}
+        booking={safeLink(process.env.NEXT_PUBLIC_TOK12_BOOKING_URL, '/booking')}
+      />
+    )
+  }
+
   const philosophy = path === '/philosophy' || ((!asPath || path === '/[slug]') && slug === 'philosophy')
   if (post && !lock && !isFallback && philosophy && !target && String(field('PHILOSOPHY_ENABLE')).trim().toLowerCase() !== 'false') {
     return (
