@@ -13,6 +13,7 @@ import Tok12Story from './components/Tok12Story'
 import Tok12Philosophy from './components/Tok12Philosophy'
 import Tok12Counselling from './components/Tok12Counselling'
 import Tok12Planning from './components/Tok12Planning'
+import Tok12FollowUp from './components/Tok12FollowUp'
 
 const Newsletter = dynamic(() => import('./components/Newsletter'), { ssr: true })
 const ids = [1, 2, 3]
@@ -524,9 +525,20 @@ function LayoutSlug (props) {
   }, [asPath, isReady, isFallback, target, post, lock, delay, router])
 
   if (!post && !lock) return <Loading />
-  // 只替换公开 /about、/philosophy、/counselling 和 /planning 的正文，沿用 LayoutBase 的菜单和页脚。
+  // 只替换公开 /about、/philosophy、/counselling、/planning 和 /followUp 的正文，沿用 LayoutBase 的菜单和页脚。
   const path = String(asPath || '').split(/[?#]/)[0].replace(/\/+$/, '')
   const slug = String(post?.slug || '').replace(/^\/+|\/+$/g, '')
+  const followUp = path === '/followUp' || ((!asPath || path === '/[slug]') && slug === 'followUp')
+  if (post && !lock && !isFallback && followUp && !target && String(field('FOLLOWUP_ENABLE')).trim().toLowerCase() !== 'false') {
+    return (
+      <Tok12FollowUp
+        booking={safeLink(process.env.NEXT_PUBLIC_TOK12_BOOKING_URL, '/booking')}
+        fees={safeLink(field('FEES_URL'), '/fees')}
+        planning={safeLink(field('PRICING_2_URL'), '/planning')}
+      />
+    )
+  }
+
   const planning = path === '/planning' || ((!asPath || path === '/[slug]') && slug === 'planning')
   if (post && !lock && !isFallback && planning && !target && String(field('PLANNING_ENABLE')).trim().toLowerCase() !== 'false') {
     return (
