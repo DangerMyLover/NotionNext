@@ -14,6 +14,7 @@ import Tok12Philosophy from './components/Tok12Philosophy'
 import Tok12Counselling from './components/Tok12Counselling'
 import Tok12Planning from './components/Tok12Planning'
 import Tok12FollowUp from './components/Tok12FollowUp'
+import Tok12Fees from './components/Tok12Fees'
 
 const Newsletter = dynamic(() => import('./components/Newsletter'), { ssr: true })
 const ids = [1, 2, 3]
@@ -161,10 +162,15 @@ function MenuItem ({ item, close, expanded, toggle }) {
   )
 }
 
-// 只有真实网址才渲染为链接。没有收费单页时，在当前页面打开说明。
+function feesEnabled () {
+  return String(field('FEES_ENABLE')).trim().toLowerCase() !== 'false'
+}
+
+// 保留自定义网址和原有预约入口。新版启用时默认进入 /fees。
 function FeeAction ({ header, onOpen, close }) {
-  const href = safeLink(field(header ? 'HEADER_BUTTON_2_URL' : 'FEES_URL'), '')
-  const title = field(header ? 'HEADER_BUTTON_2_TITLE' : 'PRICING_TITLE')
+  const configured = safeLink(field(header ? 'HEADER_BUTTON_2_URL' : 'FEES_URL'), '')
+  const href = configured || (feesEnabled() ? safeLink(field('FEES_URL'), '/fees') : '')
+  const title = !header && href === '/fees' && feesEnabled() ? '费用和责任' : field(header ? 'HEADER_BUTTON_2_TITLE' : 'PRICING_TITLE')
   const className = header ? 'tb-btn tb-header-btn' : 'tb-fee-button'
   if (href) return <a className={className} href={href} onClick={close}>{title}</a>
   return (
@@ -475,6 +481,11 @@ function LayoutIndex ({ posts, latestPosts } = {}) {
         </section>
       )}
       <Services fees />
+      {feesEnabled() && (
+        <div className='tb-wrap' style={{ textAlign: 'center', padding: '22px 0' }}>
+          <a className='tb-link' href={safeLink(field('FEES_URL'), '/fees')}>查看费用和责任 · 含密集跟进与留学监护</a>
+        </div>
+      )}
       <PersonalNote />
       {enabled(field('NEWSLETTER')) && <Newsletter />}
     </main>
@@ -525,9 +536,21 @@ function LayoutSlug (props) {
   }, [asPath, isReady, isFallback, target, post, lock, delay, router])
 
   if (!post && !lock) return <Loading />
-  // 只替换公开 /about、/philosophy、/counselling、/planning 和 /followUp 的正文，沿用 LayoutBase 的菜单和页脚。
+  // 只替换公开 /about、/philosophy、/counselling、/planning、/followUp 和 /fees 的正文，沿用 LayoutBase 的菜单和页脚。
   const path = String(asPath || '').split(/[?#]/)[0].replace(/\/+$/, '')
   const slug = String(post?.slug || '').replace(/^\/+|\/+$/g, '')
+  const feesPage = path === '/fees' || ((!asPath || path === '/[slug]') && slug === 'fees')
+  if (post && !lock && !isFallback && feesPage && !target && feesEnabled()) {
+    return (
+      <Tok12Fees
+        booking={safeLink(process.env.NEXT_PUBLIC_TOK12_BOOKING_URL, '/booking')}
+        counselling={serviceLink(1) || '/counselling'}
+        planning={safeLink(field('PRICING_2_URL'), '/planning')}
+        follow={safeLink(field('PRICING_3_URL'), '/followUp')}
+      />
+    )
+  }
+
   const followUp = path === '/followUp' || ((!asPath || path === '/[slug]') && slug === 'followUp')
   if (post && !lock && !isFallback && followUp && !target && String(field('FOLLOWUP_ENABLE')).trim().toLowerCase() !== 'false') {
     return (
