@@ -1,10 +1,10 @@
 /* eslint-disable react/no-unknown-property */
 import React from 'react'
+import { readPrices } from '@/lib/tok12/prices'
 
-// 价格单位为人民币元。统一使用整百或整千报价。
-const prices = { consultation: 800, plan: 12000, one: 700, two: 1200, six: 3000 }
 const money = n => '¥' + n.toLocaleString('zh-CN', { maximumFractionDigits: 0 })
-const levels = [
+const perVisit = (amount, count) => '每次' + (amount % count ? '约 ' : ' ') + money(amount / count)
+const getLevels = prices => [
   { count: 0, name: '暂不跟进', amount: 0, note: '家庭自行执行计划，日后有需要时再联系。' },
   {
     count: 1, name: '学期回顾', amount: prices.one,
@@ -32,7 +32,7 @@ const questions = [
   ['如果要改期或中途停止，怎么处理？', '请尽早联系我们。确认服务前，我们会一起约定付款时间、改期方式，以及中途停止时如何处理已经完成和尚未开展的工作。']
 ]
 
-function Budget () {
+function Budget ({ prices, levels }) {
   return (
     <section className='tf-budget tp-panel tp-pad' id='tf-budget'>
       <div className='tp-width tp-split'>
@@ -70,7 +70,7 @@ function Budget () {
                 <div className={'tf-result tf-n-' + n} key={name}>
                   <strong>{money(base + amount)}</strong>
                   <p>{base ? '初始规划 ' + money(base) : '已有规划，无需再付规划费'}{count ? ' ＋ ' + count + ' 次跟进 ' + money(amount) : ' · 暂不跟进'}</p>
-                  <p>{count ? name + ' · 每次 ' + money(amount / count) + '。' : ''}{note}</p>
+                  <p>{count ? name + ' · ' + perVisit(amount, count) + '。' : ''}{note}</p>
                 </div>
               ))}
             </div>
@@ -83,6 +83,8 @@ function Budget () {
 }
 
 export default function Tok12Fees ({ booking, counselling, planning, follow }) {
+  const prices = readPrices()
+  const levels = getLevels(prices)
   const rows = [
     {
       title: '家庭教育咨询', amount: money(prices.consultation), unit: '每次 60 分钟',
@@ -99,7 +101,7 @@ export default function Tok12Fees ({ booking, counselling, planning, follow }) {
     ...levels.slice(1).map(({ name, count, amount, note, detail }) => ({
       title: name + ' · 每学期 ' + count + ' 次',
       amount: money(amount),
-      unit: '学期总价 · 每次 ' + money(amount / count),
+      unit: '学期总价 · ' + perVisit(amount, count),
       intro: note,
       body: detail + ' 每次跟进约 50 分钟，费用包含会前查看资料和会后更新行动建议。',
       href: count === 6 ? '#tf-budget' : follow,
@@ -149,7 +151,7 @@ export default function Tok12Fees ({ booking, counselling, planning, follow }) {
         </div>
         <p className='tp-note'>每学期为六个月。三档跟进均仅向已由 TOK12 完成初始规划的家庭开放。您可随时联系，另约咨询按次收费。</p>
       </section>
-      <Budget />
+      <Budget prices={prices} levels={levels} />
       <section className='tp-width tp-split tp-pad tf-care' id='tf-care'>
         <img src='/tok12/fees/care.webp' width='1080' height='720' loading='lazy' className='tp-scene' alt='多伦多秋日的校园外，一位成年人和留学生边走边聊' />
         <div>
