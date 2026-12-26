@@ -74,8 +74,8 @@ function Compass () {
 
 function Chapter ({ image, alt, section, reverse = false }) {
   return (
-    <section className={'os-chapter os-width' + (reverse ? ' os-reverse' : '')}>
-      <img className='os-scene' src={root + image + '.webp'} alt={alt}
+    <section className={'tp-split tp-pad tp-width' + (reverse ? ' tp-reverse' : '')}>
+      <img className='tp-scene' src={root + image + '.webp'} alt={alt}
         loading='lazy' decoding='async' width='1200' height='800' />
       <div>
         <h2>{section.title}</h2>
@@ -88,19 +88,19 @@ function Chapter ({ image, alt, section, reverse = false }) {
 
 export default function Tok12Story ({ philosophy, booking }) {
   return (
-    <main className='tok-story' lang='zh-CN' aria-labelledby='os-heading'>
+    <main className='tok-page tok-story' lang='zh-CN' aria-labelledby='os-heading'>
       <StoryStyle />
-      <section className='os-hero'>
+      <section className='tp-hero'>
         <img src={root + 'welcome.webp'} width='1774' height='887' alt='我们在多伦多湖畔向你挥手' />
-        <div className='os-hero-in'>
-          <div className='os-overline' lang='en'>OUR STORY</div>
+        <div className='tp-copy'>
+          <div className='tp-kicker' lang='en'>OUR STORY</div>
           <h1 id='os-heading'>{story.heading}</h1>
           <p>{story.motto.map(line => <span key={line}>{line}</span>)}</p>
         </div>
       </section>
 
-      <section className='os-intro os-width'>
-        <h2 className='os-ruled'>我们是谁</h2>
+      <section className='os-intro tp-pad tp-center tp-width'>
+        <h2 className='tp-rule'>我们是谁</h2>
         <p>{story.intro}</p>
         <div className='os-pair'>
           {story.people.map(person => (
@@ -116,8 +116,8 @@ export default function Tok12Story ({ philosophy, booking }) {
 
       <Chapter section={story.parents} image='listening' alt='餐桌旁，父母放下手里的事听孩子说话' />
 
-      <section className='os-views'>
-        <div className='os-width'>
+      <section className='os-views tp-tint'>
+        <div className='tp-width'>
           <h2>两种视角，<span>一个共同的方向</span></h2>
           <div className='os-pair'>
             {story.angles.map((angle, i) => (
@@ -134,14 +134,14 @@ export default function Tok12Story ({ philosophy, booking }) {
       </section>
 
       <Chapter section={story.why} image='desk' alt='窗前的两只茶杯和一本画着两条小路的笔记本' reverse />
-      <section className='os-invite os-width'>
-        <svg className='os-leaf' viewBox='0 0 64 66' fill='currentColor' aria-hidden='true'>
+      <section className='tp-end'>
+        <svg viewBox='0 0 64 66' fill='currentColor' aria-hidden='true'>
           <path d='M30 64l1-16-17 3 2-6L1 33l5-2-2-10 10 2 3-5 7 9-4-21 7 4 5-10 5 10 7-4-4 21 7-9 3 5 10-2-2 10 5 2-15 12 2 6-17-3 1 16z' />
         </svg>
         <h2>{story.invitation}</h2>
-        <div className='os-links'>
-          <a className='os-philosophy' href={philosophy}>了解我们的教育理念 <span aria-hidden='true'>→</span></a>
-          <a className='os-meet' href={booking}>约个时间聊聊 <span aria-hidden='true'>→</span></a>
+        <div className='tp-actions'>
+          <a className='tp-meet' href={booking}>约个时间聊聊</a>
+          <a href={philosophy}>了解我们的教育理念</a>
         </div>
       </section>
     </main>
@@ -150,199 +150,35 @@ export default function Tok12Story ({ philosophy, booking }) {
 
 function StoryStyle () {
   return <style jsx global>{`
-    .tok-story {
-      --os-rule: #ccaa70;
-      --os-accent: #a67026;
-      --os-panel: #eff1e6;
-      --os-space: clamp(50px,5.7vw,88px);
-      color: var(--tb-text);
-      background: var(--tb-paper);
-      font: 400 clamp(16px,1.26vw,18px)/1.93 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
-      overflow-wrap: break-word;
-    }
-    .dark .tok-story {
-      --os-panel: #203b2f;
-      --os-rule: #827052;
-      --os-accent: #e1b874;
-    }
-    .tok-story * { box-sizing: border-box; }
-    .tok-story .os-width { width: min(86%,1080px); margin-inline: auto; }
-    .tok-story img { display: block; max-width: 100%; }
-    .tok-story p, .tok-story h1, .tok-story h2, .tok-story h3,
-    .tok-story ul, .tok-story blockquote { margin: 0; padding: 0; }
-    .tok-story :is(h1,h2,h3) {
-      color: var(--tb-ink);
-      font-family: var(--tb-serif);
-      font-weight: 700;
-      line-height: 1.4;
-      text-wrap: balance;
-    }
-    .tok-story h2 { font-size: clamp(27px,2.65vw,39px); letter-spacing: .025em; }
-    .tok-story h3 { font-size: clamp(22px,2.02vw,29px); letter-spacing: .035em; }
-    .tok-story .os-hero {
-      position: relative;
-      isolation: isolate;
-      color: #153f2d;
-      background: #fdf6e7;
-      min-height: clamp(420px,40vw,690px);
-      display: flex;
-      align-items: center;
-    }
-    .tok-story .os-hero img {
-      position: absolute; inset: 0;
-      height: 100%; width: 100%;
-      object-fit: cover; object-position: 76% 24%;
-      z-index: -2;
-    }
-    .tok-story .os-hero::before {
-      content: "";
-      position: absolute; inset: 0;
-      background: linear-gradient(90deg,rgba(255,249,235,.98) 0%,rgba(255,249,235,.89) 18%,rgba(255,249,235,.72) 29%,rgba(255,249,235,0) 48%);
-      z-index: -1;
-    }
-    .tok-story .os-hero-in {
-      padding: 44px 0;
-      margin-left: 7%;
-      font-family: var(--tb-serif);
-    }
-    .tok-story .os-overline {
-      display: flex;
-      align-items: center;
-      gap: 19px;
-      font: 600 clamp(14px,1.28vw,19px)/1.2 Georgia,serif;
-      letter-spacing: .19em;
-      color: #905611;
-    }
-    .tok-story .os-overline::after {
-      content: ""; height: 1px; width: 3.6em; background: #ae803a;
-    }
-    .tok-story .os-hero h1 {
-      color: #133c2b;
-      margin: 15px 0 clamp(21px,2vw,32px);
-      font-size: clamp(50px,5.45vw,86px);
-      line-height: 1.22;
-      letter-spacing: .045em;
-    }
-    .tok-story .os-hero p {
-      font-size: clamp(19px,1.8vw,31px); font-weight: 600; line-height: 1.68;
-      letter-spacing: .06em; text-shadow: 0 1px 4px #fffaf0;
-    }
-    .tok-story .os-hero p span { display: block; }
-    .tok-story .os-intro {
-      text-align: center; padding: var(--os-space) 0;
-      border-bottom: 1px solid var(--os-rule);
-    }
-    .tok-story .os-ruled {
-      display: flex; align-items: center; justify-content: center;
-      gap: 22px; margin-bottom: 15px;
-    }
-    .tok-story .os-ruled::before, .tok-story .os-ruled::after {
-      content: ""; height: 1px; background: var(--os-rule); width: clamp(37px,5vw,70px);
-    }
-    .tok-story .os-intro > p { font-size: clamp(17px,1.48vw,21px); text-wrap: balance; }
-    .tok-story .os-pair {
-      display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
-      margin: clamp(32px,3.5vw,55px) auto 0;
-    }
-    .tok-story .os-pair > :nth-child(2) { border-left: 1px solid var(--tb-line); }
-    .tok-story .os-pair article { padding-inline: clamp(24px,4.2vw,68px); }
-    .tok-story .os-portrait {
-      width: clamp(185px,18vw,248px); height: auto;
-      border-radius: 50%; clip-path: circle(47.5%); margin: -6px auto 20px;
-    }
-    .tok-story .os-pair article p {
-      margin: 14px auto 0; text-align: left; max-width: 24em;
-    }
-    .tok-story .os-chapter {
-      display: grid; align-items: center;
-      grid-template-columns: 1.08fr 1fr;
-      gap: clamp(32px,4.5vw,72px);
-      padding: var(--os-space) 0;
-    }
-    .tok-story .os-reverse { grid-template-columns: 1fr 1.08fr; }
-    .tok-story .os-reverse img { order: 1; }
-    .tok-story .os-scene { width: 100%; height: auto; border-radius: 3px; }
-    .tok-story .os-chapter h2 { font-size: clamp(25px,2.32vw,35px); margin-bottom: 19px; }
-    .tok-story .os-chapter p + p { margin-top: 12px; }
-    .tok-story blockquote {
-      font: 600 clamp(17px,1.45vw,21px)/1.75 var(--tb-serif);
-      color: var(--tb-ink); margin-top: 20px;
-      border-inline-start: 2px solid var(--os-rule);
-      padding-inline-start: .75em; text-wrap: pretty;
-    }
-    .tok-story .os-views {
-      padding: clamp(44px,4.4vw,68px) 0; background: var(--os-panel);
-      background-image: radial-gradient(ellipse at left top,rgba(188,159,80,.09),transparent 60%);
-    }
-    .tok-story .os-views h2 { text-align: center; }
-    .tok-story .os-views h2 span { display: inline-block; }
-    .tok-story .os-views .os-pair { max-width: 990px; }
-    .tok-story .os-views .os-pair > :nth-child(2) { border-color: var(--os-rule); }
-    .tok-story .os-view {
-      display: flex; gap: clamp(12px,1.8vw,30px); justify-content: center;
-      padding: 5px 12px;
-    }
-    .tok-story .os-view svg {
-      flex-shrink: 0; width: clamp(38px,4.1vw,61px); height: auto;
-      align-self: flex-start; color: var(--os-accent);
-    }
-    .tok-story .os-view h3 { margin-bottom: 12px; }
-    .tok-story .os-view ul { list-style: none; }
-    .tok-story .os-view li + li { margin-top: 4px; }
-    .tok-story .os-invite {
-      text-align: center; padding: 0 0 var(--os-space);
-    }
-    .tok-story .os-leaf { color: var(--os-accent); width: 36px; height: 36px; margin: 0 auto 14px; display: block; }
-    .tok-story .os-invite h2 { font-size: clamp(23px,2.26vw,33px); }
-    .tok-story .os-links { margin-top: 26px; display: flex; gap: 18px 34px; justify-content: center; align-items: center; flex-wrap: wrap; }
-    .tok-story .os-links a { display: inline-flex; gap: 12px; align-items: center; justify-content: center; min-height: 46px; font-size: 16px; font-weight: 500; }
-    .tok-story .os-philosophy { color: var(--tb-ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--os-rule); }
-    .tok-story .os-philosophy:hover { color: var(--tb-gold); }
-    .tok-story .os-meet { background: var(--tb-primary,#164b33); color: #fff; border-radius: 7px; padding: 10px 26px; text-decoration: none; }
-    .tok-story .os-meet:hover { filter: brightness(1.14); }
-    .tok-story .os-links a:focus-visible { outline: 3px solid var(--os-accent); outline-offset: 5px; }
-    @media (min-width: 761px) and (max-width: 1000px) {
-      .tok-story .os-width { width: 91%; }
-      .tok-story .os-hero-in { margin-left: 5%; }
-      .tok-story .os-hero img { object-position: 66% 25%; }
-      .tok-story .os-chapter, .tok-story .os-reverse { grid-template-columns: .98fr 1.02fr; gap: 30px; }
-      .tok-story .os-scene { height: 100%; max-height: 345px; object-fit: cover; }
-      .tok-story .os-pair article { padding-inline: 23px; }
-    }
-    @media (max-width: 760px) {
-      .tok-story { --os-space: 44px; }
-      .tok-story .os-width { width: min(88%,540px); }
-      .tok-story .os-hero { display: block; min-height: 0; }
-      .tok-story .os-hero img { position: static; height: auto; width: 100%; }
-      .tok-story .os-hero::before { display: none; }
-      .tok-story .os-hero-in {
-        position: relative; text-align: center; margin: 0; padding: 25px 16px 34px;
-        background: linear-gradient(#fcf4e3,#fff9ef);
-      }
-      .tok-story .os-hero-in::before {
-        content: ""; position: absolute; bottom: 100%; left: 0; right: 0; height: 42px;
-        background: linear-gradient(transparent,#fcf4e3);
-      }
-      .tok-story .os-overline { justify-content: center; font-size: 12px; gap: 14px; }
-      .tok-story .os-overline::before { content: ""; height: 1px; width: 3.6em; background: #ae803a; }
-      .tok-story .os-hero h1 { margin: 12px 0 16px; font-size: clamp(36px,9vw,48px); }
-      .tok-story .os-hero p { font-size: clamp(17px,4.4vw,20px); }
-      .tok-story .os-intro > p { font-size: 16px; }
-      .tok-story .os-pair, .tok-story .os-chapter { grid-template-columns: 1fr; gap: 30px; }
-      .tok-story .os-pair > :nth-child(2) { border-left: 0; border-top: 1px solid var(--tb-line); padding-top: 30px; }
-      .tok-story .os-pair article { padding-inline: 0; }
-      .tok-story .os-pair article p { max-width: none; }
-      .tok-story .os-reverse img { order: 0; }
-      .tok-story .os-portrait { width: min(56vw,220px); }
-      .tok-story .os-views h2 { font-size: clamp(22px,5vw,27px); }
-      .tok-story .os-view { padding: 0; gap: 16px; justify-content: flex-start; }
-      .tok-story .os-view svg { width: 34px; }
-      .tok-story .os-views .os-pair { max-width: 340px; }
-      .tok-story .os-links { flex-direction: column-reverse; gap: 10px; margin-top: 20px; }
-    }
-    @media (max-width: 360px) {
-      .tok-story .os-view svg { display: none; }
-      .tok-story .os-chapter h2, .tok-story .os-invite h2 { font-size: 21px; }
+    main.tok-story { --hero-pos:76% 24%; --hero-pos-s:80% 24%; }
+    main.tok-story .os-intro { border-bottom:1px solid var(--tb-rule); }
+
+    /* 两人介绍与两种视角 */
+    main.tok-story .os-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:clamp(32px,3.5vw,55px) auto 0; }
+    main.tok-story .os-pair > :nth-child(2) { border-left:1px solid var(--tb-line); }
+    main.tok-story .os-pair article { padding-inline:clamp(24px,4.2vw,68px); }
+    main.tok-story .os-portrait { width:clamp(185px,18vw,248px); margin:-6px auto 20px; border-radius:50%; clip-path:circle(47.5%); }
+    main.tok-story .os-pair article p { max-width:24em; margin:14px auto 0; text-align:left; }
+    main.tok-story .os-views { padding-block:clamp(44px,4.4vw,68px); }
+    main.tok-story .os-views h2 { text-align:center; }
+    main.tok-story .os-views h2 span { display:inline-block; }
+    main.tok-story .os-views .os-pair { max-width:990px; }
+    main.tok-story .os-views .os-pair > :nth-child(2) { border-color:var(--tb-rule); }
+    main.tok-story .os-view { display:flex; justify-content:center; gap:clamp(12px,1.8vw,30px); padding:5px 12px; }
+    main.tok-story .os-view svg { flex-shrink:0; align-self:flex-start; width:clamp(38px,4.1vw,58px); height:auto; color:var(--tb-gold); }
+    main.tok-story .os-view h3 { margin-bottom:12px; }
+    main.tok-story .os-view ul { list-style:none; }
+    main.tok-story .os-view li + li { margin-top:4px; }
+    @media (max-width:760px) {
+      main.tok-story .os-intro > p { text-align:left; }
+      main.tok-story .os-pair { grid-template-columns:1fr; gap:30px; }
+      main.tok-story .os-pair > :nth-child(2) { padding-top:30px; border-left:0; border-top:1px solid var(--tb-line); }
+      main.tok-story .os-pair article { padding-inline:0; }
+      main.tok-story .os-pair article p { max-width:none; }
+      main.tok-story .os-portrait { width:min(56vw,220px); }
+      main.tok-story .os-view { justify-content:flex-start; gap:16px; padding:0; }
+      main.tok-story .os-view svg { width:34px; }
+      main.tok-story .os-views .os-pair { max-width:340px; }
     }
   `}</style>
 }

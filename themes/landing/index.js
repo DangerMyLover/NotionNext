@@ -8,6 +8,7 @@ import ArticleLock from '@/components/ArticleLock'
 import { siteConfig } from '@/lib/config'
 import CONFIG from './config'
 import { Tok12Style } from './style'
+import { Tok12PageStyle } from './pageStyle'
 import Tok12Story from './components/Tok12Story'
 import Tok12Philosophy from './components/Tok12Philosophy'
 import Tok12Counselling from './components/Tok12Counselling'
@@ -254,6 +255,7 @@ function LayoutBase ({ children, customMenu, customNav }) {
     <div id='theme-landing' data-tok12-version='5' className={(siteConfig('FONT_STYLE') || '') + ' tb-site'}
       style={{ '--tb-primary': field('COLOR_PRIMARY') || '#164b33' }}>
       <Tok12Style />
+      <Tok12PageStyle />
       <Header menu={menu} onOpen={showFees} />
       <dialog ref={feesDialog} className='tb-main tb-dialog' aria-label={field('PRICING_TITLE')}>
         <form method='dialog'><button type='submit'>关闭</button></form>

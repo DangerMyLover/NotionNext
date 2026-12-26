@@ -100,13 +100,13 @@ function Voice ({ voice }) {
   return (
     <article className={'ph-voice ph-' + voice.id} id={'ph-' + voice.id}
       tabIndex={-1} aria-labelledby={'ph-title-' + voice.id}>
-      <div className='ph-width'>
-        <h2 id={'ph-title-' + voice.id}>{voice.label}</h2>
+      <div className='tp-width'>
+        <h2 className='tp-rule' id={'ph-title-' + voice.id}>{voice.label}</h2>
         {voice.chapters.map(chapter => (
           <section key={chapter.id} id={'ph-' + chapter.id}
-            className={chapter.image ? 'ph-row' : 'ph-essay'}>
+            className={chapter.image ? 'ph-row tp-split' : 'ph-essay'}>
             {chapter.image && (
-              <img src={root + chapter.image + '.webp'} alt={chapter.alt} width='756' height='504'
+              <img className='tp-scene' src={root + chapter.image + '.webp'} alt={chapter.alt} width='756' height='504'
                 decoding='async' loading={chapter.id === 'trust' ? 'eager' : 'lazy'} />
             )}
             <div>
@@ -124,18 +124,18 @@ function Voice ({ voice }) {
 export default function Tok12Philosophy ({ story, booking }) {
   const { heading, motto, voices, closing } = philosophy
   return (
-    <main className='tok-philosophy' lang='zh-CN' aria-labelledby='ph-heading'>
+    <main className='tok-page tok-philosophy' lang='zh-CN' aria-labelledby='ph-heading'>
       <PhilosophyStyle />
-      <section className='ph-hero'>
+      <section className='tp-hero'>
         <img src={root + 'lakeside.webp'} width='1983' height='793' alt='多伦多湖畔，孩子沿着枫树下的小路走在父母前面' />
-        <div className='ph-copy'>
-          <div className='ph-en' lang='en'>Our Philosophy</div>
+        <div className='tp-copy'>
+          <div className='tp-kicker' lang='en'>Our Philosophy</div>
           <h1 id='ph-heading'>{heading}</h1>
           <p>{motto.map(line => <span key={line}>{line}</span>)}</p>
         </div>
       </section>
       <nav className='ph-guide' aria-label='两位作者的教育理念'>
-        <div className='ph-width'>
+        <div className='tp-width'>
           {voices.map(voice => (
             <a key={voice.id} href={'#ph-' + voice.id}>
               <img src={'/tok12/story/' + voice.portrait + '.webp'} width='600' height='600' alt='' />
@@ -148,16 +148,16 @@ export default function Tok12Philosophy ({ story, booking }) {
         </div>
       </nav>
       {voices.map(voice => <Voice key={voice.id} voice={voice} />)}
-      <section className='ph-finish'>
+      <section className='tp-end'>
         <svg viewBox='0 0 64 66' fill='currentColor' aria-hidden='true'>
           <path d='M30 64l1-16-17 3 2-6L1 33l5-2-2-10 10 2 3-5 7 9-4-21 7 4 5-10 5 10 7-4-4 21 7-9 3 5 10-2-2 10 5 2-15 12 2 6-17-3 1 16z' />
         </svg>
         <h2>{closing.title}</h2>
         {closing.paragraphs.map(line => <p key={line}>{line}</p>)}
         <p className='ph-last'>{closing.last}</p>
-        <div className='ph-links'>
+        <div className='tp-actions'>
+          <a className='tp-meet' href={booking}>约个时间聊聊</a>
           <a href={story}>读读我们的故事</a>
-          <a className='ph-meet' href={booking}>约个时间聊聊</a>
         </div>
       </section>
     </main>
@@ -166,113 +166,45 @@ export default function Tok12Philosophy ({ story, booking }) {
 
 function PhilosophyStyle () {
   return <style jsx global>{`
-    .tok-philosophy {
-      --ph-rule:#d4bc8f; --ph-gold:#915c1d; --ph-band:#f9f4e9; --ph-end:#eef1e6;
-      --ph-space:clamp(48px,5vw,82px);
-      color:var(--tb-text); background:var(--tb-paper);
-      font:400 clamp(1rem,1.25vw,1.125rem)/1.93 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
-      overflow-wrap:break-word;
-    }
-    .dark .tok-philosophy { --ph-gold:#e1bb80; --ph-rule:#806c52; --ph-end:#203b2f; --ph-band:#183528; }
-    .tok-philosophy * { box-sizing:border-box; }
-    .tok-philosophy img { display:block; max-width:100%; }
-    .tok-philosophy :is(h1,h2,h3,p,blockquote) { padding:0; margin:0; }
-    .tok-philosophy .ph-width { width:min(86%,1100px); margin-inline:auto; }
-    .tok-philosophy :is(h1,h2,h3) { color:var(--tb-ink); font:700 clamp(1.58rem,2.33vw,2.125rem)/1.4 var(--tb-serif); letter-spacing:.02em; text-wrap:balance; }
-    .tok-philosophy .ph-hero { background:#fdf6e7; position:relative; isolation:isolate; display:flex; align-items:center; min-height:clamp(408px,40vw,790px); }
-    .tok-philosophy .ph-hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:64% 54%; z-index:-2; }
-    .tok-philosophy .ph-hero::before {
-      content:""; position:absolute; inset:0; z-index:-1;
-      background:linear-gradient(90deg,rgba(255,249,235,.93),rgba(255,249,235,.79) 20%,rgba(255,249,235,.52) 32%,rgba(255,249,235,0) 50%);
-    }
-    .tok-philosophy .ph-copy { margin-left:7%; padding:44px 0; font-family:var(--tb-serif); color:#153f2d; }
-    .tok-philosophy .ph-en { display:flex; gap:15px; align-items:center; font:600 .8125rem/1.5 Georgia,serif; color:var(--ph-gold); text-transform:uppercase; letter-spacing:.15em; }
-    .tok-philosophy .ph-en::after { content:""; display:block; height:1px; width:3.4em; background:currentColor; opacity:.66; }
-    .tok-philosophy .ph-copy .ph-en { font-size:clamp(.875rem,1.14vw,1.1rem); color:#88521a; letter-spacing:.19em; }
-    .tok-philosophy h1 { color:#133c2b; margin:15px 0 clamp(21px,2vw,32px); font-size:clamp(3.1rem,5.45vw,5.375rem); line-height:1.22; letter-spacing:.045em; }
-    .tok-philosophy .ph-copy p { font-size:clamp(1.16rem,1.8vw,1.94rem); font-weight:600; line-height:1.71; letter-spacing:.065em; text-shadow:0 1px 4px #fffaf0; }
-    .tok-philosophy .ph-copy span { display:block; }
-    .tok-philosophy .ph-guide { background:var(--ph-band); border-block:1px solid var(--tb-line); }
-    .tok-philosophy .ph-guide .ph-width { display:grid; grid-template-columns:1fr 1fr; padding-block:clamp(18px,2vw,34px); }
-    .tok-philosophy .ph-guide a {
-      display:flex; align-items:center; justify-content:center; gap:clamp(14px,1.8vw,28px);
-      text-decoration:none; color:var(--tb-ink);
-    }
-    .tok-philosophy .ph-guide a + a { border-left:1px solid var(--ph-rule); }
-    .tok-philosophy .ph-guide img { width:clamp(86px,7.8vw,116px); height:auto; clip-path:circle(47.5%); }
-    .tok-philosophy .ph-guide strong {
-      display:block; font:700 clamp(1.25rem,1.72vw,1.63rem)/1.5 var(--tb-serif);
-      letter-spacing:.045em; text-decoration:underline; text-decoration-color:var(--ph-rule);
-      text-underline-offset:6px; text-decoration-thickness:1px;
-    }
-    .tok-philosophy .ph-guide small { display:block; margin-top:10px; font-size:clamp(.94rem,1.16vw,1.08rem); line-height:1.55; color:var(--tb-text); }
-    .tok-philosophy .ph-guide a:hover strong, .tok-philosophy .ph-links a:first-child:hover { color:var(--ph-gold); text-decoration-color:currentColor; }
-    .tok-philosophy .ph-voice { padding-block:var(--ph-space); }
-    .tok-philosophy .ph-voice:focus { outline:none; }
-    .tok-philosophy .ph-father { background:var(--ph-band); }
-    .tok-philosophy .ph-voice h2 {
-      font-size:clamp(1.85rem,2.7vw,2.55rem); text-align:center;
-      display:flex; align-items:center; justify-content:center; gap:22px;
-    }
-    .tok-philosophy .ph-voice h2::before, .tok-philosophy .ph-voice h2::after {
-      content:""; height:1px; background:var(--ph-rule); width:clamp(36px,5.2vw,76px);
-    }
-    .tok-philosophy .ph-voice h3 { font-size:clamp(1.5rem,2.04vw,1.93rem); margin:0 0 17px; }
-    .tok-philosophy .ph-voice section { margin-top:clamp(40px,4.2vw,66px); scroll-margin-top:32px; }
-    .tok-philosophy .ph-row { display:grid; align-items:center; grid-template-columns:1fr 1.05fr; gap:clamp(32px,4.5vw,66px); }
-    .tok-philosophy #ph-explore, .tok-philosophy #ph-example { grid-template-columns:1.05fr 1fr; }
-    .tok-philosophy #ph-explore img, .tok-philosophy #ph-example img { order:1; }
-    .tok-philosophy .ph-row img { width:100%; height:auto; border-radius:3px; }
-    .tok-philosophy .ph-voice .ph-essay { max-width:42em; margin-inline:auto; }
-    .tok-philosophy .ph-essay h3 { text-align:center; }
-    .tok-philosophy .ph-essay:first-of-type, .tok-philosophy .ph-row + .ph-essay { padding-top:clamp(32px,3.5vw,54px); border-top:1px solid var(--ph-rule); }
-    .tok-philosophy .ph-essay + .ph-essay { margin-top:32px; }
-    .tok-philosophy .ph-essay + .ph-row { padding-top:clamp(38px,4vw,62px); border-top:1px solid var(--ph-rule); }
-    .tok-philosophy p + p { margin-top:.7em; }
-    .tok-philosophy blockquote, .tok-philosophy .ph-last { font:600 clamp(1.0625rem,1.4vw,1.3rem)/1.78 var(--tb-serif); color:var(--tb-ink); margin-top:1em; }
-    .tok-philosophy blockquote { border-left:2px solid var(--ph-rule); padding-left:.72em; }
-    .tok-philosophy .ph-finish { text-align:center; background:var(--ph-end); padding:var(--ph-space) 7%; }
-    .tok-philosophy .ph-finish svg { color:var(--ph-gold); width:35px; margin:0 auto 12px; display:block; }
-    .tok-philosophy .ph-finish h2 { margin-bottom:24px; font-size:clamp(1.6rem,2.7vw,2.45rem); }
-    .tok-philosophy .ph-finish p { max-width:38em; margin-inline:auto; text-wrap:balance; }
-    .tok-philosophy .ph-links { display:flex; align-items:center; justify-content:center; gap:12px 36px; margin-top:32px; }
-    .tok-philosophy .ph-links a { display:inline-flex; align-items:center; min-height:46px; color:var(--tb-ink); text-decoration:underline; text-decoration-color:var(--ph-rule); text-underline-offset:6px; font-size:1rem; }
-    .tok-philosophy .ph-links .ph-meet { background:var(--tb-primary,#164b33); color:white; border-radius:8px; text-decoration:none; padding:9px 28px; }
-    .tok-philosophy .ph-meet:hover { filter:brightness(1.14); }
-    .tok-philosophy a:focus-visible { outline:3px solid var(--ph-gold); outline-offset:3px; }
-    @media (min-width:761px) and (max-width:1050px) {
-      .tok-philosophy .ph-width { width:91%; }
-      .tok-philosophy .ph-copy { margin-left:5%; }
-      .tok-philosophy .ph-row { gap:26px; }
-      .tok-philosophy .ph-row img { min-height:285px; object-fit:cover; }
-      .tok-philosophy .ph-voice h3 { font-size:1.4rem; }
+    main.tok-philosophy { --hero-pos:64% 54%; --hero-pos-s:82% center; }
+
+    /* 两位作者的入口 */
+    main.tok-philosophy .ph-guide { background:var(--tb-cream); border-block:1px solid var(--tb-line); }
+    main.tok-philosophy .ph-guide .tp-width { display:grid; grid-template-columns:1fr 1fr; padding-block:clamp(18px,2vw,34px); }
+    main.tok-philosophy .ph-guide a { display:flex; align-items:center; justify-content:center; gap:clamp(14px,1.8vw,28px); color:var(--tb-ink); text-decoration:none; }
+    main.tok-philosophy .ph-guide a + a { border-left:1px solid var(--tb-rule); }
+    main.tok-philosophy .ph-guide img { width:clamp(86px,7.8vw,116px); clip-path:circle(47.5%); }
+    main.tok-philosophy .ph-guide strong { display:block; font:700 var(--tb-h3)/1.5 var(--tb-serif); letter-spacing:.02em; text-decoration:underline; text-decoration-color:var(--tb-rule); text-decoration-thickness:1px; text-underline-offset:6px; }
+    main.tok-philosophy .ph-guide small { display:block; margin-top:8px; color:var(--tb-text); font-size:1rem; line-height:1.55; }
+    main.tok-philosophy .ph-guide a:hover strong { color:var(--tb-gold); text-decoration-color:currentColor; }
+
+    /* 正文章节 */
+    main.tok-philosophy .ph-voice { padding-block:var(--tb-space); }
+    main.tok-philosophy .ph-voice:focus { outline:none; }
+    main.tok-philosophy .ph-father { background:var(--tb-cream); }
+    main.tok-philosophy .ph-voice section { margin-top:clamp(40px,4.2vw,66px); }
+    main.tok-philosophy .ph-voice .tp-rule + section { margin-top:clamp(20px,2vw,32px); }
+    main.tok-philosophy .ph-voice h3 { font-size:clamp(1.4rem,1.95vw,1.8rem); }
+    main.tok-philosophy :is(#ph-explore,#ph-example) img { order:1; }
+    main.tok-philosophy .ph-voice .ph-essay { max-width:42em; margin-inline:auto; }
+    main.tok-philosophy .ph-essay h3 { text-align:center; }
+    main.tok-philosophy .ph-row + .ph-essay, main.tok-philosophy .ph-essay + .ph-row { padding-top:clamp(36px,4vw,60px); border-top:1px solid var(--tb-rule); }
+    main.tok-philosophy .ph-voice .ph-essay + .ph-essay { margin-top:36px; }
+    main.tok-philosophy .tp-end > p { max-width:38em; margin-inline:auto; text-wrap:balance; }
+    main.tok-philosophy .tp-end > .ph-last { margin-top:1em; color:var(--tb-ink); font:600 1.07em/1.85 var(--tb-serif); }
+    @media (max-width:920px) {
+      main.tok-philosophy :is(#ph-explore,#ph-example) img { order:0; }
     }
     @media (max-width:760px) {
-      .tok-philosophy { --ph-space:40px; }
-      .tok-philosophy .ph-width { width:min(88%,535px); }
-      .tok-philosophy .ph-hero { display:block; min-height:0; }
-      .tok-philosophy .ph-hero img { position:static; height:clamp(190px,52vw,340px); object-position:82% center; }
-      .tok-philosophy .ph-hero::before { display:none; }
-      .tok-philosophy .ph-copy { position:relative; margin:0; padding:20px 12px 30px; text-align:center; background:linear-gradient(#fcf4e3,#fff9ef); }
-      .tok-philosophy .ph-copy::before { content:""; position:absolute; bottom:100%; left:0; right:0; height:32px; background:linear-gradient(transparent,#fcf4e3); }
-      .tok-philosophy .ph-copy .ph-en { justify-content:center; font-size:.8125rem; letter-spacing:.14em; gap:10px; }
-      .tok-philosophy .ph-copy .ph-en::before { content:""; width:3.4em; height:1px; background:currentColor; opacity:.66; }
-      .tok-philosophy h1 { margin:10px 0 14px; font-size:clamp(2.25rem,9.4vw,3rem); }
-      .tok-philosophy .ph-copy p { font-size:clamp(1.0625rem,4.4vw,1.25rem); }
-      .tok-philosophy .ph-guide .ph-width { width:min(98%,525px); padding:18px 0; }
-      .tok-philosophy .ph-guide a { flex-direction:column; text-align:center; gap:8px; padding-inline:5px; justify-content:flex-start; }
-      .tok-philosophy .ph-guide img { width:clamp(72px,20vw,96px); }
-      .tok-philosophy .ph-guide strong { font-size:clamp(1rem,4.4vw,1.25rem); letter-spacing:.015em; }
-      .tok-philosophy .ph-guide small { font-size:.875rem; text-wrap:balance; }
-      .tok-philosophy .ph-voice h2 { font-size:clamp(1.55rem,6.4vw,1.85rem); gap:15px; }
-      .tok-philosophy .ph-voice h3 { font-size:clamp(1.28rem,5.5vw,1.6rem); margin-bottom:13px; text-align:left; }
-      .tok-philosophy .ph-voice section { margin-top:30px; }
-      .tok-philosophy .ph-row, .tok-philosophy #ph-explore, .tok-philosophy #ph-example { grid-template-columns:1fr; gap:22px; }
-      .tok-philosophy #ph-explore img, .tok-philosophy #ph-example img { order:0; }
-      .tok-philosophy .ph-finish { padding-inline:6%; }
-      .tok-philosophy .ph-finish p { text-align:left; text-wrap:pretty; }
-      .tok-philosophy .ph-finish h2 { font-size:clamp(1.38rem,6vw,1.8rem); }
-      .tok-philosophy .ph-links { flex-direction:column-reverse; margin-top:25px; gap:6px; }
+      main.tok-philosophy .ph-guide .tp-width { width:min(98%,525px); padding:18px 0; }
+      main.tok-philosophy .ph-guide a { flex-direction:column; justify-content:flex-start; gap:8px; padding-inline:5px; text-align:center; }
+      main.tok-philosophy .ph-guide img { width:clamp(72px,20vw,96px); }
+      main.tok-philosophy .ph-guide strong { font-size:1.125rem; letter-spacing:0; }
+      main.tok-philosophy .ph-guide small { font-size:.875rem; text-wrap:balance; }
+      main.tok-philosophy .ph-voice section { margin-top:32px; }
+      main.tok-philosophy .ph-voice h3 { font-size:1.3rem; }
+      main.tok-philosophy .ph-essay h3 { text-align:left; }
+      main.tok-philosophy .tp-end > p { text-align:left; text-wrap:pretty; }
     }
   `}</style>
 }

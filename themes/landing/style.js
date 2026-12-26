@@ -14,15 +14,30 @@ const Style = () => (
 const Tok12Style = () => (
   <style jsx global>{`
 
-    /* 主题根节点与配色 */
+    /* 全站统一的取值。首页和各页面都从这里读取，调整外观先改这里 */
     #theme-landing.tb-site {
+      /* 颜色：标题、正文、点缀、细线、装饰线、页面底色、米色底、浅绿底 */
       --tb-ink: #173c2b;
       --tb-text: #364b41;
-      --tb-gold: #944918;
+      --tb-gold: #8a571a;
       --tb-line: #e3decc;
+      --tb-rule: #c7a570;
       --tb-paper: #fffdf8;
-      --tb-cream: #faf4e8;
-      --tb-serif: Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif;
+      --tb-cream: #f8f3e8;
+      --tb-sage: #eef1e5;
+      /* 字体与字号：首屏标题、首屏说明、二级标题、三级标题 */
+      --tb-serif: Georgia,"Songti SC","Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC",STZhongsong,SimSun,serif;
+      --tb-sans: "PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;
+      --tb-h1: clamp(2.75rem,4.6vw,4.5rem);
+      --tb-lede: clamp(1.125rem,1.5vw,1.45rem);
+      --tb-h2: clamp(1.7rem,2.45vw,2.3rem);
+      --tb-h3: clamp(1.25rem,1.65vw,1.5rem);
+      /* 版心、间距与圆角：按钮用小圆角，插画和卡片用大圆角 */
+      --tb-wrap: min(89%,1160px);
+      --tb-space: clamp(56px,5.5vw,88px);
+      --tb-gap: clamp(40px,5.6vw,86px);
+      --tb-radius: 10px;
+      --tb-radius-lg: 12px;
       display: flex;
       flex-direction: column;
       min-height: 100vh;
@@ -34,13 +49,13 @@ const Tok12Style = () => (
       min-width: 0;
     }
     .tb-site .tb-wrap {
-      width: min(89%,1160px);
+      width: var(--tb-wrap);
       margin-inline: auto;
     }
     .tb-site .tb-header,
     .tb-site .tb-main,
     .tb-site .tb-footer {
-      font: 16px/1.8 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+      font: 16px/1.8 var(--tb-sans);
     }
 
     /* 站点导航 */
@@ -114,8 +129,8 @@ const Tok12Style = () => (
     .tb-site .tb-main button:focus-visible,
     .tb-site .tb-main summary:focus-visible,
     .tb-site .tb-search input:focus-visible {
-      outline: 3px solid #be7927;
-      outline-offset: 4px;
+      outline: 3px solid var(--tb-gold);
+      outline-offset: 3px;
     }
 
     /* 按钮与文字链接 */
@@ -128,7 +143,7 @@ const Tok12Style = () => (
     .tb-site .tb-main .tb-link {
       display: inline-block;
       text-decoration: underline;
-      text-decoration-color: #bd8e38;
+      text-decoration-color: var(--tb-rule);
       text-underline-offset: 6px;
       font-weight: 500;
       padding: 8px 0;
@@ -140,15 +155,16 @@ const Tok12Style = () => (
       justify-content: center;
       color: #fff;
       background: var(--tb-primary, #164b33);
-      padding: 12px 23px;
-      border-radius: 40px;
+      min-height: 48px;
+      padding: 10px 26px;
+      border-radius: var(--tb-radius);
       font-weight: 500;
       line-height: 1.5;
     }
     .tb-site .tb-header .tb-btn {
+      min-height: 0;
       padding: 10px 20px;
       font-size: 15px;
-      border-radius: 10px;
       white-space: nowrap;
     }
     .tb-site .tb-btn:hover {
@@ -182,28 +198,28 @@ const Tok12Style = () => (
       font-family: var(--tb-serif);
       color: var(--tb-ink);
       font-weight: 700;
-      line-height: 1.38;
+      line-height: 1.45;
       margin: 0 0 17px;
-      letter-spacing: .01em;
+      letter-spacing: .02em;
       text-wrap: pretty;
     }
     .tb-site .tb-main h1 {
-      font-size: clamp(32px,4vw,56px);
+      font-size: var(--tb-h2);
     }
     .tb-site .tb-main h2 {
-      font-size: clamp(25px,2.5vw,37px);
+      font-size: var(--tb-h2);
     }
     .tb-site .tb-main h3 {
-      font-size: clamp(19px,1.65vw,24px);
+      font-size: var(--tb-h3);
     }
     .tb-site .tb-main p {
-      font-size: clamp(16px,1.23vw,18px);
+      font-size: clamp(1rem,1.22vw,1.125rem);
       color: var(--tb-text);
-      line-height: 1.9;
+      line-height: 1.88;
       margin: 0 0 13px;
     }
     .tb-site .tb-main .tb-kicker {
-      font: 600 15px/1.6 var(--tb-serif);
+      font: 600 clamp(.875rem,1.05vw,1rem)/1.5 var(--tb-serif);
       letter-spacing: .14em;
       color: var(--tb-gold);
     }
@@ -224,13 +240,15 @@ const Tok12Style = () => (
       padding: clamp(55px,5.5vw,96px) 0;
     }
     .tb-site .tb-intro h1 {
-      font-size: clamp(40px,4.65vw,71px);
-      line-height: 1.26;
-      letter-spacing: .025em;
-      margin: 19px 0 24px;
+      font-size: var(--tb-h1);
+      line-height: 1.25;
+      letter-spacing: .03em;
+      margin: 14px 0 clamp(16px,1.6vw,26px);
     }
-    .tb-site .tb-intro p {
-      max-width: 24em;
+    .tb-site .tb-main .tb-intro > p {
+      max-width: 20.5em;
+      color: var(--tb-ink);
+      font: 500 var(--tb-lede)/1.75 var(--tb-serif);
     }
     .tb-site .tb-scene {
       position: absolute;
@@ -246,7 +264,7 @@ const Tok12Style = () => (
 
     /* 规划案例与个人介绍 */
     .tb-site .tb-section {
-      padding-block: clamp(44px,5.2vw,84px);
+      padding-block: var(--tb-space);
       scroll-margin-top: 18px;
     }
     .tb-site .tb-tint {
@@ -274,8 +292,8 @@ const Tok12Style = () => (
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
-      padding: 13px 0;
-      font: 600 19px/1.55 var(--tb-serif);
+      padding: 14px 0;
+      font: 600 1.125rem/1.6 var(--tb-serif);
       list-style: none;
     }
     .tb-site .tb-steps summary::-webkit-details-marker {
@@ -284,7 +302,7 @@ const Tok12Style = () => (
     .tb-site .tb-steps summary:after {
       content: '+';
       color: var(--tb-gold);
-      font: 22px Georgia,serif;
+      font: 400 1.5rem/1 Georgia,serif;
     }
     .tb-site .tb-steps details[open] summary:after {
       content: '−';
@@ -341,7 +359,7 @@ const Tok12Style = () => (
       margin: auto;
       padding: 0;
       border: 0;
-      border-radius: 18px;
+      border-radius: var(--tb-radius-lg);
       color: var(--tb-ink);
       background: var(--tb-cream);
       overflow-y: auto;
@@ -385,7 +403,7 @@ const Tok12Style = () => (
     }
     .tb-site .tb-follow summary {
       font-weight: 500;
-      text-decoration-color: #bd8e38;
+      text-decoration-color: var(--tb-rule);
     }
     .tb-site .tb-follow p {
       margin-top: 10px;
@@ -455,7 +473,7 @@ const Tok12Style = () => (
       width: 100%;
       padding: 10px 14px;
       border: 1px solid #9aab9f;
-      border-radius: 8px;
+      border-radius: var(--tb-radius);
       margin-top: 7px;
       background: var(--tb-paper);
       color: var(--tb-ink);
@@ -467,7 +485,7 @@ const Tok12Style = () => (
     .tb-site .tb-filters button {
       padding: 7px 15px;
       border: 1px solid var(--tb-line);
-      border-radius: 22px;
+      border-radius: var(--tb-radius);
       color: inherit;
     }
     .tb-site .tb-filters button[aria-pressed=true] {
@@ -482,6 +500,8 @@ const Tok12Style = () => (
       --tb-gold: #f2c177;
       --tb-paper: #14231d;
       --tb-cream: #1b3027;
+      --tb-sage: #203b2f;
+      --tb-rule: #8e7955;
       --tb-line: #41554a;
     }
 
@@ -510,7 +530,7 @@ const Tok12Style = () => (
       max-width: 18rem;
       padding: 10px 18px;
       border: 1px solid var(--tb-line);
-      border-radius: 10px;
+      border-radius: var(--tb-radius);
       background: var(--tb-paper);
       box-shadow: 0 8px 28px #11271614;
     }
@@ -518,6 +538,16 @@ const Tok12Style = () => (
       .tb-site .tb-bar nav[data-open=true] { align-items: flex-start; }
       .tb-site .tb-group button { min-height: 44px; }
       .tb-site .tb-submenu { position: static; box-shadow: none; min-width: 0; padding: 4px 12px; }
+    }
+
+    @media (max-width: 760px) {
+      #theme-landing.tb-site {
+        --tb-h1: clamp(2.1rem,9.4vw,3rem);
+        --tb-lede: clamp(1.05rem,4.4vw,1.25rem);
+        --tb-h2: clamp(1.4rem,6vw,1.8rem);
+        --tb-h3: 1.2rem;
+        --tb-space: 44px;
+      }
     }
 
     /* 平板和手机 */
@@ -566,10 +596,9 @@ const Tok12Style = () => (
         padding: 36px 0 14px;
       }
       .tb-site .tb-intro h1 {
-        font-size: clamp(32px,9vw,47px);
-        margin: 12px 0 16px;
+        margin: 10px 0 12px;
       }
-      .tb-site .tb-intro p {
+      .tb-site .tb-main .tb-intro > p {
         max-width: none;
       }
       .tb-site .tb-scene {
@@ -595,9 +624,6 @@ const Tok12Style = () => (
         border-top: 1px solid var(--tb-line);
         padding-top: 24px;
       }
-      .tb-site .tb-section {
-        padding-block: 35px;
-      }
       .tb-site .tb-case h2 {
         max-width: none;
       }
@@ -620,12 +646,11 @@ const Tok12Style = () => (
         min-height: 44px;
       }
       .tb-site .tb-actions {
-        margin-top: 18px;
-        gap: 10px 15px;
-        font-size: 15px;
+        margin-top: 20px;
+        gap: 8px 22px;
       }
       .tb-site .tb-main .tb-btn {
-        padding: 11px 16px;
+        padding-inline: 22px;
       }
       .tb-site .tb-footer span {
         width: 100%;
@@ -649,13 +674,6 @@ const Tok12Style = () => (
       .tb-site .tb-header .tb-btn {
         padding: 10px;
         font-size: 13px;
-      }
-      .tb-site .tb-main .tb-btn {
-        padding: 10px 12px;
-      }
-      .tb-site .tb-actions {
-        gap: 8px 12px;
-        font-size: 14px;
       }
     }
     @media (max-width: 339px) {

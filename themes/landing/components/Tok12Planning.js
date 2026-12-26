@@ -71,15 +71,15 @@ const report = [
 ]
 
 function Scene ({ file, alt }) {
-  return <img className='ep-scene' src={'/tok12/planning/' + file + '.webp'} alt={alt} width='756' height='504' loading='lazy' decoding='async' />
+  return <img className='tp-scene' src={'/tok12/planning/' + file + '.webp'} alt={alt} width='756' height='504' loading='lazy' decoding='async' />
 }
 
 function Fold ({ rows }) {
   return (
-    <div className='ep-fold'>
+    <div className='tp-fold'>
       {rows.map(([title, text]) => (
         <details key={title}>
-          <summary>{title}<span aria-hidden='true' /></summary>
+          <summary>{title}<span className='tp-mark' aria-hidden='true' /></summary>
           <p>{text}</p>
         </details>
       ))}
@@ -89,12 +89,12 @@ function Fold ({ rows }) {
 
 function Stages () {
   return (
-    <section className='ep-width ep-pad ep-center' id='ep-stages'>
-      <h2 className='ep-rule'>从初中到职业发展</h2>
-      <p className='ep-sub'>可以只规划一个学期，也可以把眼光放远一些。选一个阶段，看看眼前能做什么。</p>
-      <fieldset className='ep-pick ep-timeline'>
+    <section className='tp-width tp-pad tp-center' id='ep-stages'>
+      <h2 className='tp-rule'>从初中到职业发展</h2>
+      <p className='tp-sub'>可以只规划一个学期，也可以把眼光放远一些。选一个阶段，看看眼前能做什么。</p>
+      <fieldset className='tp-pick ep-timeline'>
         <legend className='ep-sr'>选择成长阶段</legend>
-        <div className='ep-options'>
+        <div className='tp-options'>
           {stages.map(([label, time], i) => (
             <label key={label}>
               <input type='radio' name='ep-stage' value={i} defaultChecked={i === 0} aria-controls={'ep-s' + i} />
@@ -102,7 +102,7 @@ function Stages () {
             </label>
           ))}
         </div>
-        <div className='ep-results' aria-live='polite'>
+        <div className='tp-results' aria-live='polite'>
           {stages.map(([label, time, title, explanation, step], i) => (
             <div key={time} id={'ep-s' + i}>
               <h3>{title}</h3>
@@ -118,14 +118,14 @@ function Stages () {
 
 function CaseStudy () {
   return (
-    <section className='ep-case ep-pad ep-center' id='ep-case' tabIndex={-1}>
-      <div className='ep-width'>
-        <div className='ep-kicker'>规划示例 · 虚构案例</div>
+    <section className='tp-panel tp-pad tp-center' id='ep-case' tabIndex={-1}>
+      <div className='tp-width'>
+        <div className='tp-kicker'>规划示例 · 虚构案例</div>
         <h2>喜欢昆虫，<span>将来一定要学生物吗？</span></h2>
-        <p className='ep-sub'>多伦多八年级的小林，放学后常蹲在路边看蚂蚁，也喜欢给同学讲自己的发现。父母愿意支持他，又担心未来的就业。我们先问了小林一个问题。</p>
-        <fieldset className='ep-pick ep-project'>
+        <p className='tp-sub'>多伦多八年级的小林，放学后常蹲在路边看蚂蚁，也喜欢给同学讲自己的发现。父母愿意支持他，又担心未来的就业。我们先问了小林一个问题。</p>
+        <fieldset className='tp-pick tp-project'>
           <legend>如果周末有一小时，你最想做什么？</legend>
-          <div className='ep-options'>
+          <div className='tp-options tp-pills'>
             {example.map((choice, i) => (
               <label key={choice.name}>
                 <input type='radio' name='ep-option' value={i} defaultChecked={i === 0} aria-controls={'ep-p' + i} />
@@ -133,7 +133,7 @@ function CaseStudy () {
               </label>
             ))}
           </div>
-          <div className='ep-results' aria-live='polite'>
+          <div className='tp-results' aria-live='polite'>
             {example.map((choice, i) => (
               <div key={choice.name} id={'ep-p' + i}>
                 <h3>{choice.question}</h3>
@@ -147,7 +147,7 @@ function CaseStudy () {
             ))}
           </div>
         </fieldset>
-        <p className='ep-note'>这个月先留出每周一小时。选高中课程前，再一起查清科学、数学和写作相关课程的先修要求，给下一次选择留出余地。</p>
+        <p className='tp-note'>这个月先留出每周一小时。选高中课程前，再一起查清科学、数学和写作相关课程的先修要求，给下一次选择留出余地。</p>
       </div>
     </section>
   )
@@ -155,33 +155,33 @@ function CaseStudy () {
 
 export default function Tok12Planning ({ booking, fees, follow }) {
   return (
-    <main className='tok-plan' lang='zh-CN' aria-labelledby='ep-title'>
+    <main className='tok-page tok-plan' lang='zh-CN' aria-labelledby='ep-title'>
       <PlanStyle />
-      <section className='ep-hero' id='ep-home'>
+      <section className='tp-hero' id='ep-home'>
         <img src='/tok12/planning/cover.webp' width='1774' height='887' alt='多伦多秋日的窗前，父子一起翻看地图和笔记，商量下一步' />
-        <div className='ep-copy'>
-          <div className='ep-kicker' lang='en'>Educational Planning</div>
+        <div className='tp-copy'>
+          <div className='tp-kicker' lang='en'>Educational Planning</div>
           <h1 id='ep-title'>教育规划</h1>
           <p>我们希望孩子拥有进入理想大学的实力，<br />也拥有走出大学之后，<br />创造理想生活的能力。</p>
-          <div className='ep-actions'>
-            <a className='ep-meet' href={booking}>约个时间聊聊</a>
+          <div className='tp-actions'>
+            <a className='tp-meet' href={booking}>约个时间聊聊</a>
             <a href='#ep-case'>看看规划示例</a>
           </div>
         </div>
       </section>
-      <nav className='ep-jumps' aria-label='教育规划页内导航'>
+      <nav className='tp-jumps' aria-label='教育规划页内导航'>
         <a href='#ep-paths'>规划方向</a><a href='#ep-stages'>成长阶段</a>
         <a href='#ep-career'>职业研究</a><a href='#ep-case'>规划示例</a><a href='#ep-service'>服务与报告</a>
       </nav>
-      <section className='ep-width ep-pad ep-center ep-intro'>
-        <h2 className='ep-rule'>进入理想大学之后呢？</h2>
+      <section className='tp-width tp-pad tp-center tp-intro'>
+        <h2 className='tp-rule'>进入理想大学之后呢？</h2>
         <p>作为父母，我们也期待孩子收到心仪大学的录取通知。选课、申请条件、时间安排，值得一项一项认真准备。</p>
         <p>我们还想和孩子多聊几句。翻开大一的课表，你期待上哪门课？最难的那门，你打算怎样学？毕业以后，你希望自己在哪儿工作，又想怎样度过下班后的几个小时？</p>
         <p>这些问题的答案，会影响我们今天怎样做选择。</p>
       </section>
 
-      <div className='ep-width ep-scenes'>
-        <section className='ep-split'>
+      <div className='tp-width ep-scenes'>
+        <section className='tp-split'>
           <Scene file='study' alt='少年在窗边的书桌前观察昆虫，在本子上画下细节' />
           <div>
             <h2>把喜欢的事，做得更好</h2>
@@ -190,7 +190,7 @@ export default function Tok12Planning ({ booking, fees, follow }) {
             <blockquote>这些经历所带来的成长，即使没有写进任何一份申请材料，也依然值得。</blockquote>
           </div>
         </section>
-        <section className='ep-split ep-reverse'>
+        <section className='tp-split tp-reverse'>
           <Scene file='community' alt='几位少年在社区绿地参加植树活动，一起照料小树苗' />
           <div>
             <h2>如果孩子说，<br />自己什么都不感兴趣呢？</h2>
@@ -201,10 +201,10 @@ export default function Tok12Planning ({ booking, fees, follow }) {
         </section>
       </div>
 
-      <section id='ep-paths' className='ep-tint ep-pad ep-center'>
-        <div className='ep-width'>
+      <section id='ep-paths' className='tp-tint tp-pad tp-center'>
+        <div className='tp-width'>
           <h2>不同的孩子，不同的规划</h2>
-          <p className='ep-sub'>同一个孩子，在不同阶段也可以换一种走法。</p>
+          <p className='tp-sub'>同一个孩子，在不同阶段也可以换一种走法。</p>
           <div className='ep-paths'>
             {paths.map(([title, sub, text, icon]) => (
               <article key={title}>
@@ -219,7 +219,7 @@ export default function Tok12Planning ({ booking, fees, follow }) {
 
       <Stages />
 
-      <section className='ep-width ep-understand ep-split'>
+      <section className='tp-width ep-understand tp-split'>
         <div>
           <h2>我们如何认识一个孩子？</h2>
           <p>有些孩子会在问卷里勾选“不喜欢写作”，却愿意花几个晚上，给自己设计的游戏写一份说明书。我们很想知道，这两种体验有什么不同。</p>
@@ -227,7 +227,7 @@ export default function Tok12Planning ({ booking, fees, follow }) {
         </div>
         <Fold rows={methods} />
       </section>
-      <section className='ep-width ep-split ep-pad ep-job' id='ep-career'>
+      <section className='tp-width tp-split tp-pad ep-job' id='ep-career'>
         <Scene file='career' alt='学生到工作室参访，听城市规划师介绍街区模型' />
         <div>
           <h2>选择一个专业，<br />也是在了解一种可能的生活</h2>
@@ -238,28 +238,28 @@ export default function Tok12Planning ({ booking, fees, follow }) {
 
       <CaseStudy />
 
-      <div className='ep-width ep-pad ep-service' id='ep-service'>
+      <div className='tp-width tp-pad tp-split tp-top' id='ep-service'>
         <section>
           <h2>一份规划是如何形成的？</h2>
-          <ol>{serviceSteps.map(([label, body]) => <li key={label}><h3>{label}</h3><p>{body}</p></li>)}</ol>
+          <ol className='tp-steps'>{serviceSteps.map(([label, body]) => <li key={label}><h3>{label}</h3><p>{body}</p></li>)}</ol>
         </section>
-        <section className='ep-report'>
-          <div className='ep-kicker' lang='en'>Your Plan</div>
+        <section className='tp-report'>
+          <div className='tp-kicker' lang='en'>Your Plan</div>
           <h2>您将获得什么？</h2>
           <p>一份可以带回家、和孩子一起翻阅的书面规划。根据事先商定的范围，报告可以包括以下内容。</p>
           <Fold rows={report} />
           <p className='ep-footnote'>远期写清可能的方向，近期写到下一周可以做什么。</p>
         </section>
       </div>
-      <section className='ep-wrapup'>
-        <div className='ep-width ep-split ep-reverse'>
+      <section className='tp-tint tp-pad'>
+        <div className='tp-width tp-split tp-reverse'>
           <Scene file='horizon' alt='背着书包的年轻人沿秋日小路走向开阔的湖面和远山' />
           <div>
             <h2>为未来保留更多可能</h2>
             <p>孩子可以认真走一走自己选的路。走过一段，发现和想象中不一样，也能知道自己学会了什么，还可以去哪里。</p>
             <blockquote>让今天所作的选择，为明天创造更多选择。</blockquote>
-            <div className='ep-actions'>
-              <a className='ep-meet' href={booking}>约个时间聊聊</a>
+            <div className='tp-actions'>
+              <a className='tp-meet' href={booking}>约个时间聊聊</a>
               <a href={fees}>费用和责任</a>
               <a href={follow}>了解跟进与调整</a>
             </div>
@@ -272,180 +272,50 @@ export default function Tok12Planning ({ booking, fees, follow }) {
 
 function PlanStyle () {
   return <style jsx global>{`
-    .tok-plan {
-      --ep-gold:#98631e; --ep-rule:#c7a570; --ep-panel:#f8f3e8; --ep-end:#eef1e5;
-      --ep-space:clamp(56px,5.5vw,88px); --ep-gap:clamp(40px,5.6vw,86px);
-      background:var(--tb-paper); color:var(--tb-text);
-      font:400 clamp(1rem,1.22vw,1.125rem)/1.88 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
-      overflow-wrap:break-word;
+    main.tok-plan { --hero-pos:58% 41%; --hero-pos-s:92% center; }
+    main.tok-plan .ep-scenes { padding-bottom:var(--tb-space); }
+    main.tok-plan .ep-scenes section + section { margin-top:var(--tb-space); }
+    main.tok-plan .ep-sr { position:absolute; width:1px; height:1px; overflow:hidden; opacity:0; }
+
+    /* 三种规划方向 */
+    main.tok-plan .ep-paths { display:grid; grid-template-columns:repeat(3,1fr); margin:2.45em 0; }
+    main.tok-plan .ep-paths article { padding-inline:clamp(18px,2.8vw,46px); }
+    main.tok-plan .ep-paths article + article { border-left:1px solid var(--tb-rule); }
+    main.tok-plan .ep-paths svg { display:block; width:43px; margin:0 auto 14px; color:var(--tb-gold); }
+    main.tok-plan .ep-paths strong { display:block; margin:6px auto 13px; font-size:.94em; color:var(--tb-gold); }
+    main.tok-plan .ep-paths p { text-align:left; font-size:1rem; }
+    main.tok-plan .ep-thought { color:var(--tb-ink); font:600 clamp(1.125rem,1.6vw,1.45rem)/1.8 var(--tb-serif); text-wrap:balance; }
+
+    /* 成长阶段时间线 */
+    main.tok-plan .ep-timeline .tp-options { --cols:6; gap:0; }
+    main.tok-plan .ep-timeline label::before { content:""; position:absolute; top:10px; height:1px; inset-inline:0; background:var(--tb-rule); }
+    main.tok-plan .ep-timeline label:first-child::before { left:50%; }
+    main.tok-plan .ep-timeline label:last-child::before { right:50%; }
+    main.tok-plan .ep-timeline span::before { content:""; position:relative; display:block; margin:3px auto 12px; width:11px; height:11px; background:var(--tb-paper); border:2px solid var(--tb-rule); border-radius:50%; box-sizing:content-box; }
+    main.tok-plan .ep-timeline small { display:block; font-size:.8125rem; }
+    main.tok-plan .ep-timeline input:checked + span, main.tok-plan .ep-timeline label:hover span { color:var(--tb-gold); }
+    main.tok-plan .ep-timeline input:checked + span::before { background:var(--tb-gold); border-color:var(--tb-gold); box-shadow:0 0 0 4px var(--tb-paper),0 0 0 5px var(--tb-rule); }
+    main.tok-plan .ep-next { font-size:1rem; padding-top:1em; border-top:1px solid var(--tb-line); }
+    main.tok-plan .ep-next strong { color:var(--tb-gold); margin-right:1em; }
+
+    main.tok-plan .ep-understand { padding-block:var(--tb-space); border-block:1px solid var(--tb-line); }
+    main.tok-plan .ep-job .tp-scene { aspect-ratio:1.1; }
+    main.tok-plan .ep-footnote { margin-top:1.6em; font-size:1rem; color:var(--tb-gold); }
+    @media (max-width:920px) {
+      main.tok-plan .ep-paths article { padding-inline:16px; }
+      main.tok-plan .ep-job .tp-scene { aspect-ratio:1.6; }
     }
-    .dark .tok-plan { --ep-gold:#e4bc7a; --ep-rule:#8e7955; --ep-panel:#19372c; --ep-end:#223e33; }
-    .tok-plan * { box-sizing:border-box; }
-    .tok-plan img { display:block; width:100%; height:auto; }
-    .tok-plan :is(h1,h2,h3,p,ul,ol,blockquote) { margin:0; padding:0; }
-    .tok-plan :is(h1,h2,h3) { font-family:var(--tb-serif); font-weight:700; color:var(--tb-ink); line-height:1.45; text-wrap:balance; }
-    .tok-plan h2 { font-size:clamp(1.75rem,2.53vw,2.375rem); letter-spacing:.03em; }
-    .tok-plan .ep-width { width:min(86%,1110px); margin-inline:auto; }
-    .tok-plan .ep-hero { position:relative; isolation:isolate; min-height:clamp(406px,40vw,790px); display:flex; align-items:center; background:#f8eddb; color:#163e2d; }
-    .tok-plan .ep-hero img { position:absolute; inset:0; height:100%; object-fit:cover; object-position:58% 41%; z-index:-2; }
-    .tok-plan .ep-hero::before {
-      content:""; position:absolute; inset:0; z-index:-1;
-      background:linear-gradient(90deg,rgba(255,249,235,.93),rgba(255,249,235,.78) 20%,rgba(255,249,235,.5) 35%,transparent 50%);
-    }
-    .tok-plan .ep-copy { margin-left:7%; padding:48px 0; }
-    .tok-plan .ep-kicker { display:flex; align-items:center; gap:17px; color:#86501c; font:600 clamp(.875rem,1.08vw,1.04rem)/1.4 Georgia,serif; letter-spacing:.15em; text-transform:uppercase; }
-    .tok-plan .ep-kicker::after { content:""; width:3.5em; height:1px; background:#ac8040; }
-    .tok-plan h1 { color:#133b2b; font-size:clamp(2.85rem,4.9vw,5rem); line-height:1.2; margin:17px 0 clamp(20px,1.8vw,30px); letter-spacing:.04em; }
-    .tok-plan .ep-copy p { font:600 clamp(1.025rem,1.68vw,1.7rem)/1.72 var(--tb-serif); letter-spacing:.04em; }
-    .tok-plan .ep-actions { display:flex; align-items:center; gap:12px 30px; flex-wrap:wrap; margin-top:clamp(23px,2.45vw,36px); }
-    .tok-plan .ep-actions a { font-weight:500; font-size:1rem; display:inline-flex; align-items:center; justify-content:center; min-height:46px; color:inherit; text-decoration:underline; text-underline-offset:6px; text-decoration-color:var(--ep-rule); }
-    .tok-plan .ep-actions .ep-meet { color:white; background:var(--tb-primary,#164b33); padding:9px 25px; border-radius:8px; text-decoration:none; }
-    .tok-plan .ep-actions a:hover { text-decoration-color:currentColor; }
-    .tok-plan .ep-meet:hover { filter:brightness(1.14); }
-    .tok-plan :is(a,summary):focus-visible { outline:3px solid var(--ep-gold); outline-offset:3px; }
-    .tok-plan [id] { scroll-margin-top:85px }
-    .tok-plan .ep-center { text-align:center }
-    .tok-plan .ep-pad { padding-block:var(--ep-space) }
-    .tok-plan .ep-jumps { display:flex; align-items:center; justify-content:center; gap:5vw; padding:13px 4%; border-bottom:1px solid var(--tb-line); }
-    .tok-plan .ep-jumps a { font-size:1rem; font-weight:500; color:var(--tb-ink); padding:7px 0; text-decoration:none }
-    .tok-plan .ep-jumps a:hover { color:var(--ep-gold); text-decoration:underline; text-underline-offset:6px }
-    .tok-plan .ep-rule::after { content:""; display:block; width:48px; height:2px; background:var(--ep-rule); margin:19px auto 23px; }
-    .tok-plan .ep-intro { max-width:43em; text-wrap:pretty }
-    .tok-plan p+p { margin-top:.85em }
-    .tok-plan h2+p { margin-top:1em }
-    .tok-plan .ep-split, .tok-plan .ep-service { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--ep-gap); align-items:center }
-    .tok-plan .ep-scenes { padding-bottom:var(--ep-space) }
-    .tok-plan .ep-scenes section+section { margin-top:var(--ep-space) }
-    .tok-plan .ep-reverse img { order:2 }
-    .tok-plan .ep-scene { border-radius:12px; aspect-ratio:1.43; object-fit:cover }
-    .tok-plan blockquote { margin-top:1.25em; border-left:2px solid var(--ep-rule); padding-left:1em; color:var(--ep-gold); font:600 1.07em/1.85 var(--tb-serif); }
-    .tok-plan .ep-tint, .tok-plan .ep-wrapup { background:var(--ep-end) }
-    .tok-plan .ep-sub, .tok-plan .ep-note { max-width:40em; margin-inline:auto }
-    .tok-plan h3 { font-size:clamp(1.3rem,1.75vw,1.625rem) }
-    .tok-plan .ep-paths { margin:2.45em 0; display:grid; grid-template-columns:repeat(3,1fr); }
-    .tok-plan .ep-paths article { padding-inline:clamp(18px,2.8vw,46px) }
-    .tok-plan .ep-paths article+article { border-left:1px solid var(--ep-rule) }
-    .tok-plan .ep-paths svg { display:block; width:43px; margin:0 auto 14px; color:var(--ep-gold); }
-    .tok-plan .ep-paths strong { display:block; margin:6px auto 13px; font-size:.94em; color:var(--ep-gold) }
-    .tok-plan .ep-paths p { text-align:left; font-size:1rem }
-    .tok-plan .ep-thought { color:var(--tb-ink); font:600 clamp(1.125rem,1.6vw,1.45rem)/1.8 var(--tb-serif); text-wrap:balance }
-    .tok-plan .ep-pick { min-width:0; padding:0; margin:2.25em 0 0; border:0; }
-    .tok-plan .ep-sr, .tok-plan label input { position:absolute; width:1px; height:1px; overflow:hidden; opacity:0 }
-    .tok-plan .ep-options { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
-    .tok-plan label { position:relative; cursor:pointer; display:block; }
-    .tok-plan label span { display:block; color:var(--tb-text) }
-    .tok-plan label input:focus-visible + span { outline:3px solid var(--ep-rule); outline-offset:4px }
-    .tok-plan .ep-timeline label::before { content:''; position:absolute; top:10px; height:1px; inset-inline:0; background:var(--ep-rule); }
-    .tok-plan .ep-timeline label:first-child::before { left:50% }
-    .tok-plan .ep-timeline label:last-child::before { right:50% }
-    .tok-plan .ep-timeline span::before { content:''; position:relative; display:block; margin:3px auto 12px; width:11px; height:11px; background:var(--tb-paper); border:2px solid var(--ep-rule); border-radius:50%; box-sizing:content-box }
-    .tok-plan .ep-timeline small { display:block; font-size:.8rem }
-    .tok-plan .ep-timeline input:checked+span, .tok-plan .ep-timeline label:hover span { color:var(--ep-gold) }
-    .tok-plan .ep-timeline input:checked+span::before { background:var(--ep-gold); border-color:var(--ep-gold); box-shadow:0 0 0 4px var(--tb-paper),0 0 0 5px var(--ep-rule) }
-    .tok-plan .ep-results { padding:clamp(24px,3.5vw,48px) 6%; margin:25px auto 0; border-radius:12px; background:var(--ep-panel); text-align:left; }
-    .tok-plan .ep-results h3 { margin-bottom:.7em; }
-    .tok-plan .ep-results .ep-next { font-size:.94em; padding-top:1em; border-top:1px solid var(--tb-line) }
-    .tok-plan .ep-next strong { color:var(--ep-gold); margin-right:1em }
-    @supports selector(:has(*)) {
-      .tok-plan .ep-results > div { display:none }
-      .tok-plan .ep-pick:has(input[value="0"]:checked) .ep-results>div:nth-child(1),
-      .tok-plan .ep-pick:has(input[value="1"]:checked) .ep-results>div:nth-child(2),
-      .tok-plan .ep-pick:has(input[value="2"]:checked) .ep-results>div:nth-child(3),
-      .tok-plan .ep-pick:has(input[value="3"]:checked) .ep-results>div:nth-child(4),
-      .tok-plan .ep-pick:has(input[value="4"]:checked) .ep-results>div:nth-child(5),
-      .tok-plan .ep-pick:has(input[value="5"]:checked) .ep-results>div:nth-child(6) { display:block }
-    }
-    @supports not selector(:has(*)) {
-      .tok-plan .ep-options { display:none }
-      .tok-plan .ep-results > div + div { margin-top:35px }
-    }
-    .tok-plan .ep-understand { padding-block:var(--ep-space); border-block:1px solid var(--tb-line) }
-    .tok-plan .ep-fold { border-top:1px solid var(--tb-line) }
-    .tok-plan p+.ep-fold { margin-top:1.35em }
-    .tok-plan details { border-bottom:1px solid var(--tb-line) }
-    .tok-plan summary { cursor:pointer; display:flex; justify-content:space-between; gap:1em; align-items:center; padding:13px 0; list-style:none; color:var(--tb-ink); font-weight:600; }
-    .tok-plan summary::-webkit-details-marker { display:none }
-    .tok-plan summary span { color:var(--ep-gold); font:400 1.45rem/1 Georgia,serif }
-    .tok-plan summary span::after { content:"+" }
-    .tok-plan details[open] summary span::after { content:"−" }
-    .tok-plan details p { margin:0 0 1.1em; font-size:1rem; }
-    .tok-plan summary:hover { color:var(--ep-gold) }
-    .tok-plan .ep-job .ep-scene { aspect-ratio:1.1; }
-    .tok-plan .ep-case { background:var(--ep-panel) }
-    .tok-plan :is(.ep-case,.ep-report) .ep-kicker { color:var(--ep-gold); margin-bottom:14px; }
-    .tok-plan .ep-case .ep-kicker { justify-content:center; font-family:inherit }
-    .tok-plan .ep-case .ep-kicker::before { content:""; width:3.5em; height:1px; background:var(--ep-rule) }
-    .tok-plan .ep-project { max-width:885px; margin-inline:auto }
-    .tok-plan .ep-project legend { color:var(--tb-ink); padding:0; margin:0 auto 21px; font-weight:600; font-size:1.1em }
-    .tok-plan .ep-project .ep-options { max-width:490px; margin:auto; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
-    .tok-plan .ep-project span { padding:8px 0; border:1px solid var(--ep-rule); border-radius:7px; color:var(--tb-ink); font-weight:500 }
-    .tok-plan .ep-project label:hover span { border-color:var(--tb-ink) }
-    .tok-plan .ep-project input:checked+span { color:white; background:#164b33; border-color:#164b33 }
-    .tok-plan .ep-project .ep-results { background:var(--tb-paper); box-shadow:0 5px 28px #643f1010; }
-    .tok-plan .ep-project h3 { text-align:center; margin-bottom:1em }
-    .tok-plan dl, .tok-plan dd { margin:0 }
-    .tok-plan dl>div { display:grid; grid-template-columns:7em 1fr; padding:1em 0; border-top:1px solid var(--tb-line); }
-    .tok-plan dl>div:last-child { padding-bottom:0 }
-    .tok-plan dt { font-weight:600; color:var(--ep-gold) }
-    .tok-plan .ep-note { font-size:1rem; margin-top:1.7em; }
-    .tok-plan .ep-service { align-items:start }
-    .tok-plan ol { counter-reset:step; list-style:none; margin-top:2em; }
-    .tok-plan li { position:relative; padding:0 0 1.5em 3.25em }
-    .tok-plan li:last-child { padding-bottom:0 }
-    .tok-plan li::before { counter-increment:step; content:counter(step,decimal-leading-zero); position:absolute; top:0; left:0; width:2.5em; text-align:center; font:600 1rem/2.5 Georgia,serif; border-radius:50%; color:var(--ep-gold); background:var(--ep-panel); }
-    .tok-plan li:not(:last-child)::after { content:""; position:absolute; left:1.25rem; top:2.5rem; bottom:0; width:1px; background:var(--tb-line) }
-    .tok-plan li h3 { font-size:1.13em; margin-bottom:6px; }
-    .tok-plan li p { font-size:1rem }
-    .tok-plan .ep-report { background:var(--ep-end); padding:clamp(24px,3.25vw,50px); border-radius:12px; }
-    .tok-plan .ep-footnote { margin-top:1.6em; font-size:.95em; color:var(--ep-gold) }
-    .tok-plan .ep-wrapup { padding-block:var(--ep-space) }
-    .tok-plan .ep-wrapup .ep-actions { column-gap:18px }
-    .tok-plan .ep-wrapup .ep-actions a { font-size:.95rem }
-    @media(max-width:920px) {
-      .tok-plan .ep-split,.tok-plan .ep-service { grid-template-columns:1fr; gap:28px; }
-      .tok-plan .ep-width { max-width:700px; }
-      .tok-plan .ep-reverse img { order:0 }
-      .tok-plan .ep-scene, .tok-plan .ep-job .ep-scene { aspect-ratio:1.7; }
-      .tok-plan .ep-paths article { padding-inline:16px }
-      .tok-plan .ep-service { gap:45px }
-      .tok-plan .ep-copy { margin-left:5% }
-      .tok-plan .ep-hero::before { background:linear-gradient(90deg,#fff9ebf2,#fff9ebaa 36%,transparent 59%); }
-    }
-    @media(max-width:760px) {
-      .tok-plan { --ep-space:46px; }
-      .tok-plan .ep-hero { display:block; min-height:0; }
-      .tok-plan .ep-hero img { position:static; height:clamp(212px,64vw,380px); object-position:92% center; }
-      .tok-plan .ep-hero::before { display:none; }
-      .tok-plan .ep-copy { position:relative; margin:0; text-align:center; background:linear-gradient(#fcf4e3,#fff9ef); padding:18px 8px 32px; }
-      .tok-plan .ep-copy::before { content:""; position:absolute; bottom:100%; left:0; right:0; height:32px; background:linear-gradient(transparent,#fcf4e3); }
-      .tok-plan .ep-kicker { font-size:.8rem; letter-spacing:.11em; justify-content:center; gap:10px; }
-      .tok-plan .ep-kicker::before,.tok-plan .ep-kicker::after { content:""; height:1px; width:min(7%,2.7em); background:#ac8040; }
-      .tok-plan h1 { margin:12px 0 14px; font-size:2.6rem }
-      .tok-plan .ep-copy p { font-size:clamp(.95rem,4.4vw,1.2rem); letter-spacing:0; }
-      .tok-plan .ep-actions { justify-content:center; gap:6px 22px; }
-      .tok-plan .ep-actions .ep-meet { padding-inline:20px }
-      .tok-plan .ep-jumps { gap:0; padding:5px 2%; justify-content:space-evenly; }
-      .tok-plan .ep-jumps a { font-size:clamp(.78rem,3.5vw,.9375rem); padding-block:10px; }
-      .tok-plan h2 { font-size:clamp(1.36rem,6.1vw,1.75rem) }
-      .tok-plan .ep-width { width:89% }
-      .tok-plan .ep-scene, .tok-plan .ep-job .ep-scene { aspect-ratio:1.5 }
-      .tok-plan .ep-paths { grid-template-columns:1fr; gap:24px; margin:30px auto; max-width:470px }
-      .tok-plan .ep-paths article { padding:0 }
-      .tok-plan .ep-paths article+article { border-left:0; border-top:1px solid var(--tb-line); padding-top:22px }
-      .tok-plan .ep-paths svg { width:37px; margin-bottom:8px }
-      .tok-plan .ep-paths strong { margin:4px auto 7px }
-      .tok-plan .ep-timeline .ep-options { grid-template-columns:repeat(3,1fr); row-gap:18px; }
-      .tok-plan .ep-timeline label:nth-child(3)::before { right:50% }
-      .tok-plan .ep-timeline label:nth-child(4)::before { left:50% }
-      .tok-plan .ep-timeline span::before { margin-bottom:6px }
-      .tok-plan .ep-results h3 { font-size:1.18rem; line-height:1.6; }
-      .tok-plan .ep-case h2 span, .tok-plan .ep-next strong { display:block; }
-      .tok-plan .ep-project .ep-options { gap:6px; font-size:.9rem; }
-      .tok-plan .ep-project legend { font-size:1rem; }
-      .tok-plan dl>div { display:block; padding:.85em 0 }
-      .tok-plan dt { margin-bottom:.2em }
-      .tok-plan .ep-report h2 { text-align:center }
-      .tok-plan .ep-wrapup .ep-actions .ep-meet { width:100%; }
+    @media (max-width:760px) {
+      main.tok-plan .ep-paths { grid-template-columns:1fr; gap:24px; margin:30px auto; max-width:470px; }
+      main.tok-plan .ep-paths article { padding:0; }
+      main.tok-plan .ep-paths article + article { border-left:0; border-top:1px solid var(--tb-line); padding-top:22px; }
+      main.tok-plan .ep-paths svg { width:37px; margin-bottom:8px; }
+      main.tok-plan .ep-paths strong { margin:4px auto 7px; }
+      main.tok-plan .ep-timeline .tp-options { --cols:3; row-gap:18px; }
+      main.tok-plan .ep-timeline label:nth-child(3)::before { right:50%; }
+      main.tok-plan .ep-timeline label:nth-child(4)::before { left:50%; }
+      main.tok-plan .ep-timeline span::before { margin-bottom:6px; }
+      main.tok-plan .tp-panel h2 span, main.tok-plan .ep-next strong { display:block; }
     }
   `}</style>
 }
