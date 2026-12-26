@@ -160,10 +160,15 @@ function SpecialStyle () {
     main.tok-special .sp-services { padding-bottom:var(--tb-space); }
 
     main.tok-special table { width:100%; max-width:980px; margin:2.2em auto 0; border-collapse:collapse; text-align:left; font-size:1rem; line-height:1.75; }
+    /* notion.css 改过 table 的显示方式，这里还原，表头才能和各列对齐 */
+    main.tok-special table { display:table; table-layout:fixed; }
+    main.tok-special thead { display:table-header-group; width:auto; }
+    main.tok-special tbody { display:table-row-group; width:auto; }
+    main.tok-special tr { display:table-row; width:auto; }
+    main.tok-special thead td { width:8.5em; }
     main.tok-special :is(th,td) { padding:18px 20px; border-bottom:1px solid var(--tb-line); text-align:left; vertical-align:top; }
-    main.tok-special thead :is(th,td) { padding-block:0 12px; text-align:left !important; border-color:var(--tb-rule); color:var(--tb-gold); font-weight:600; }
-    main.tok-special tbody th { width:7.5em; padding-left:0; color:var(--tb-ink); font:700 1.07em/1.65 var(--tb-serif); }
-    main.tok-special tbody td { width:calc(50% - 3.75em); }
+    main.tok-special thead :is(th,td) { padding-block:0 12px;  border-color:var(--tb-rule); color:var(--tb-gold); font-weight:600; }
+    main.tok-special tbody th { padding-left:0; color:var(--tb-ink); font:700 1.07em/1.65 var(--tb-serif); }
     main.tok-special .tp-note a { color:var(--tb-ink); text-decoration:underline; text-decoration-color:var(--tb-rule); text-underline-offset:6px; }
 
     main.tok-special .tp-report ul { margin-top:1.1em; padding-left:1.2em; list-style:disc; font-size:1rem; }
