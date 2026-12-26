@@ -3,9 +3,18 @@ import getConfig from 'next/config'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
 import { getQueryParam, getQueryVariable, isBrowser } from '../lib/utils'
+import * as LandingTheme from './landing'
 
 // 在next.config.js中扫描所有主题
 export const { THEMES = [] } = getConfig()?.publicRuntimeConfig || {}
+// TOK12 正在使用的主题随主程序一起加载，不走动态 import。
+// 动态布局在渲染过程中才创建，服务器冷启动时首次渲染只会得到空白页，
+// 而 ISR 会把这张空白页缓存下来，访客和搜索引擎都看不到正文。
+const BUNDLED_THEMES = { landing: LandingTheme }
+const getBundledLayout = (themeName, layoutName) => {
+  const theme = BUNDLED_THEMES[themeName]
+  return theme ? theme[layoutName] || theme.LayoutSlug : null
+}
 const baseLayoutCache = new Map()
 const layoutByThemeCache = new Map()
 let domFixTimer = null
@@ -191,6 +200,8 @@ const getCurrentTheme = (router, fallbackTheme) => {
  */
 export const getBaseLayoutByTheme = theme => {
   const normalizedTheme = normalizeThemeName(theme)
+  const bundled = getBundledLayout(normalizedTheme, 'LayoutBase')
+  if (bundled) return bundled
   if (baseLayoutCache.has(normalizedTheme)) {
     return baseLayoutCache.get(normalizedTheme)
   }
@@ -223,6 +234,11 @@ export const useLayoutByTheme = ({ layoutName, theme }) => {
   const router = useRouter()
   const themeQuery = getCurrentTheme(router, theme)
   const cacheKey = `${themeQuery}:${layoutName}`
+  const bundled = getBundledLayout(themeQuery, layoutName)
+  if (bundled) {
+    scheduleFixThemeDOM(themeQuery === BLOG.THEME ? 80 : 240)
+    return bundled
+  }
 
   if (layoutByThemeCache.has(cacheKey)) {
     scheduleFixThemeDOM(themeQuery === BLOG.THEME ? 80 : 240)

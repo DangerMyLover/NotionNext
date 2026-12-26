@@ -28,6 +28,9 @@ const CONFIG = {
   LANDING_HEADER_BUTTON_2_TITLE: canBook ? '约我聊聊' : '咨询与收费',
   LANDING_HEADER_BUTTON_2_URL: canBook ? booking : fees,
 
+  // 暂不在菜单显示的站内路径，用英文逗号分隔。英文版上线后删掉 /en 即可恢复。
+  LANDING_HIDDEN_LINKS: '/en',
+
   // 首屏直接显示插画，旧视频地址与提示仅为兼容保留。
   LANDING_HERO_TITLE_1: '先听孩子说，再一起做规划。',
   LANDING_HERO_P_1: '你好，我是 Tedious Bee。我在多伦多做 K–12 独立教育咨询，和本地及留学家庭一起，理清选课、课外活动和升学路上的难题。',
@@ -71,7 +74,7 @@ const CONFIG = {
   // 顾问署名寄语。
   LANDING_TESTIMONIALS_HEADER: '写给家长',
   LANDING_TESTIMONIALS_P: '选课表交上去以后，真正要按着这张课表过日子的，是孩子。',
-  LANDING_TESTIMONIALS_AVATAR: '/tok12/tok12.png',
+  LANDING_TESTIMONIALS_AVATAR: '/tok12/tok12-logo.png',
   LANDING_TESTIMONIALS_NICKNAME: 'Tedious Bee',
   LANDING_TESTIMONIALS_ID: 'TOK12 独立教育顾问',
   LANDING_TESTIMONIALS_SOCIAL_NAME: '读读我的教育理念',

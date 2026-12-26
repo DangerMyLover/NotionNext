@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
 import Loading from '@/components/Loading'
 import ArticleLock from '@/components/ArticleLock'
-import NotionPage from '@/components/NotionPage'
 import { siteConfig } from '@/lib/config'
 import CONFIG from './config'
 import { Tok12Style } from './style'
@@ -16,6 +15,8 @@ import Tok12Planning from './components/Tok12Planning'
 import Tok12FollowUp from './components/Tok12FollowUp'
 import Tok12Fees from './components/Tok12Fees'
 
+// 只有 Notion 文章用得到，主要页面不必下载。在模块顶层声明，服务器仍会正常输出正文。
+const NotionPage = dynamic(() => import('@/components/NotionPage'), { ssr: true })
 const Newsletter = dynamic(() => import('./components/Newsletter'), { ssr: true })
 const ids = [1, 2, 3]
 const field = key => siteConfig('LANDING_' + key, null, CONFIG) ?? CONFIG['LANDING_' + key]
@@ -101,13 +102,20 @@ function menuRows (source) {
   return rows
 }
 
+// 尚未上线的页面先不放进菜单，避免点开是 404。
+function hiddenLink (href) {
+  if (!href) return false
+  const path = value => value.trim().split(/[?#]/)[0].replace(/\/+$/, '')
+  return String(field('HIDDEN_LINKS') ?? '').split(',').map(path).filter(Boolean).includes(path(href))
+}
+
 function cleanMenu (items) {
   return items.flatMap(item => {
     const children = cleanMenu(item.children)
     const href = exampleLink(item.href) || (item.title === '关于我' && item.href === '/#about')
       ? (item.title === '关于我' ? safeLink(field('HEADER_BUTTON_1_URL')) : '')
       : item.href
-    if (!children.length && (!href || (href === '/links' && item.title === '友情链接'))) return []
+    if (!children.length && (!href || hiddenLink(href) || (href === '/links' && item.title === '友情链接'))) return []
     return [{ title: item.title, href, children }]
   })
 }

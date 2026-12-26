@@ -18,6 +18,12 @@ jest.mock('@/components/NotionPage', () => ({
     <p>{post.blockMap ? 'Authorized article body' : 'Empty article'}</p>
   )
 }))
+// jest.setup 把所有动态组件都渲染为空；landing 的 NotionPage 按需加载，这里还原它。
+jest.mock('next/dynamic', () => loader =>
+  String(loader).includes('components/NotionPage')
+    ? require('@/components/NotionPage').default
+    : () => null
+)
 jest.mock('@/components/Comment', () => () => <p>Comments</p>)
 jest.mock('@/components/ShareBar', () => () => null)
 jest.mock('@/components/SmartLink', () => ({
