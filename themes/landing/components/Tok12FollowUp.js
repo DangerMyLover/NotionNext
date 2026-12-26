@@ -192,7 +192,7 @@ export default function Tok12FollowUp ({ planning, booking, fees }) {
           <h3>孩子和家庭安排日常执行</h3>
           <p>由孩子参与决定怎样安排时间、完成任务，家长按需要给予支持。我们不承担每天催促、检查作业或监督打卡的工作。</p>
           <h3>需要更多支持时</h3>
-          <p>可以另外安排与孩子的一对一谈话，或围绕时间管理、表达与沟通等软技能开展练习。具体内容和费用另行商议。</p>
+          <p>可以另外安排与孩子的一对一谈话，或围绕时间管理、表达与沟通等软技能开展练习。具体内容和费用另行商议。<a href='/special'>了解专项服务</a></p>
         </div>
       </section>
       <section className='tp-pad tp-panel' id='fu-subscribe'>
@@ -243,6 +243,7 @@ function FollowStyle () {
 
     main.tok-follow .tp-report h3 { margin-top:1.4em; font-size:1.15em; }
     main.tok-follow .tp-report p { font-size:1rem; }
+    main.tok-follow .tp-report a { color:var(--tb-ink); text-decoration:underline; text-decoration-color:var(--tb-rule); text-underline-offset:5px; }
     main.tok-follow .tp-report p + h3 { padding-top:1.2em; border-top:1px solid var(--tb-line); }
 
     main.tok-follow .fu-terms { display:grid; grid-template-columns:repeat(3,1fr); margin:2.5em 0 var(--tb-space); }

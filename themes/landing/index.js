@@ -15,6 +15,7 @@ import Tok12Counselling from './components/Tok12Counselling'
 import Tok12Planning from './components/Tok12Planning'
 import Tok12FollowUp from './components/Tok12FollowUp'
 import Tok12Fees from './components/Tok12Fees'
+import Tok12Special from './components/Tok12Special'
 
 // 只有 Notion 文章用得到，主要页面不必下载。在模块顶层声明，服务器仍会正常输出正文。
 const NotionPage = dynamic(() => import('@/components/NotionPage'), { ssr: true })
@@ -118,6 +119,19 @@ function cleanMenu (items) {
       : item.href
     if (!children.length && (!href || hiddenLink(href) || (href === '/links' && item.title === '友情链接'))) return []
     return [{ title: item.title, href, children }]
+  })
+}
+
+// 专项服务排在“跟进和调整”后面。日后若在 Notion 菜单里自己添加了 /special，就以 Notion 为准。
+const SPECIAL = '/special'
+function withSpecial (menu) {
+  if (menu.some(row => [row, ...row.children].some(item => item.href === SPECIAL))) return menu
+  return menu.map(row => {
+    const at = row.children.findIndex(child => child.href === '/followUp')
+    if (at < 0) return row
+    const children = [...row.children]
+    children.splice(at + 1, 0, { title: '专项服务', href: SPECIAL, children: [] })
+    return { ...row, children }
   })
 }
 
@@ -248,7 +262,7 @@ function Header ({ menu, onOpen }) {
 }
 
 function LayoutBase ({ children, customMenu, customNav }) {
-  const menu = navigation({ customMenu, customNav })
+  const menu = withSpecial(navigation({ customMenu, customNav }))
   const feesDialog = useRef(null)
   const showFees = () => feesDialog.current?.showModal()
   return (
@@ -559,6 +573,19 @@ function LayoutSlug (props) {
         booking={safeLink(process.env.NEXT_PUBLIC_TOK12_BOOKING_URL, '/booking')}
         counselling={serviceLink(1) || '/counselling'}
         planning={safeLink(field('PRICING_2_URL'), '/planning')}
+        follow={safeLink(field('PRICING_3_URL'), '/followUp')}
+        special={SPECIAL}
+      />
+    )
+  }
+
+  // 由 pages/special.js 提供，不经过 Notion 的 Page。
+  if (post?.id === 'tok12-special') {
+    return (
+      <Tok12Special
+        booking={safeLink(process.env.NEXT_PUBLIC_TOK12_BOOKING_URL, '/booking')}
+        planning={safeLink(field('PRICING_2_URL'), '/planning')}
+        fees={safeLink(field('FEES_URL'), '/fees')}
         follow={safeLink(field('PRICING_3_URL'), '/followUp')}
       />
     )

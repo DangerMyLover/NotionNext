@@ -11,6 +11,7 @@
 //   tp-rule                            带短横线的居中标题
 //   tp-split / tp-reverse / tp-scene   图文两栏、图片在右、插画
 //   tp-fold / tp-mark                  折叠列表、展开符号
+//   tp-rates / tp-price / tp-detail    价目表、价格、展开说明
 //   tp-pick / tp-options / tp-pills / tp-results   单选切换
 //   tp-steps / tp-report / tp-end      编号步骤、说明卡片、结尾邀请
 //
@@ -95,6 +96,18 @@ const Tok12PageStyle = () => (
     .tok-page details[open] > summary .tp-mark::after { content:"−"; }
     .tok-page details > p { padding-bottom:1.2em; font-size:1rem; }
 
+    /* 价目表 */
+    .tok-page .tp-caption { margin:12px 0 30px; font-size:1rem; }
+    .tok-page .tp-rates { border-top:1px solid var(--tb-rule); }
+    .tok-page .tp-rates summary { display:grid; grid-template-columns:1fr auto 28px; gap:28px; padding:24px 0; }
+    .tok-page .tp-rates b { display:block; font:700 var(--tb-h3)/1.45 var(--tb-serif); }
+    .tok-page .tp-price { text-align:right; white-space:nowrap; }
+    .tok-page .tp-price b { font-variant-numeric:tabular-nums; color:var(--tb-gold); }
+    .tok-page .tp-rates span span { display:block; margin-top:5px; color:var(--tb-text); font-size:1rem; font-weight:400; }
+    .tok-page .tp-detail { position:relative; max-width:48em; padding:0 3% 26px 1.3em; font-size:1rem; }
+    .tok-page .tp-detail::before { content:""; position:absolute; top:4px; bottom:28px; left:0; width:2px; background:var(--tb-rule); }
+    .tok-page .tp-detail a { display:inline-block; margin-top:10px; }
+
     /* 单选切换 */
     .tok-page .tp-pick { min-width:0; margin:2.25em 0 0; padding:0; border:0; }
     .tok-page .tp-pick legend { margin:0 auto 18px; padding:0; color:var(--tb-ink); font-size:1.07em; font-weight:600; }
@@ -177,6 +190,11 @@ const Tok12PageStyle = () => (
       .tok-page .tp-jumps { flex-wrap:wrap; justify-content:space-evenly; gap:0 clamp(6px,2.5vw,14px); padding:5px 2%; }
       .tok-page .tp-jumps a { padding-block:10px; font-size:clamp(.8125rem,3.5vw,.9375rem); }
       .tok-page .tp-scene { aspect-ratio:1.5; }
+      .tok-page .tp-caption { margin:14px 0 20px; }
+      .tok-page .tp-rates summary { grid-template-columns:1fr auto; gap:9px; padding:20px 0; }
+      .tok-page .tp-rates .tp-mark { grid-column:2; grid-row:1; align-self:start; }
+      .tok-page .tp-price { grid-column:1/-1; display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 15px; text-align:left; }
+      .tok-page .tp-rates .tp-price span { margin:0; font-size:.9375rem; }
       .tok-page .tp-pills { gap:7px; }
       .tok-page .tp-pills label > span { padding-block:10px; font-size:.9375rem; }
       .tok-page dl > div { display:block; padding:.85em 0; }

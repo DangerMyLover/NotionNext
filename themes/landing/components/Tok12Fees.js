@@ -1,8 +1,7 @@
 /* eslint-disable react/no-unknown-property */
 import React from 'react'
-import { readPrices } from '@/lib/tok12/prices'
+import { money, readPrices } from '@/lib/tok12/prices'
 
-const money = n => '¥' + n.toLocaleString('zh-CN', { maximumFractionDigits: 0 })
 const perVisit = (amount, count) => '每次' + (amount % count ? '约 ' : ' ') + money(amount / count)
 const getLevels = prices => [
   { count: 0, name: '暂不跟进', amount: 0, note: '家庭自行执行计划，日后有需要时再联系。' },
@@ -82,7 +81,7 @@ function Budget ({ prices, levels }) {
   )
 }
 
-export default function Tok12Fees ({ booking, counselling, planning, follow }) {
+export default function Tok12Fees ({ booking, counselling, planning, follow, special }) {
   const prices = readPrices()
   const levels = getLevels(prices)
   const rows = [
@@ -107,6 +106,12 @@ export default function Tok12Fees ({ booking, counselling, planning, follow }) {
       href: count === 6 ? '#tf-budget' : follow,
       link: count === 6 ? '比较三种跟进预算' : '看看我们怎样跟进'
     })),
+    {
+      title: '专项服务', amount: '单独报价', unit: '按项目商定',
+      intro: '升学申请、转学、深入研究一个新方向，需要集中投入时间的事。',
+      body: '日常跟进中对规划的评估、讨论和调整，已经包含在订阅费用里。需要另外开展的工作，我们会先和您商量内容、时间和费用，由您决定是否需要。',
+      href: special, link: '看看专项服务包括什么'
+    },
     {
       title: '留学监护', amount: '单独报价', unit: '名额有限',
       intro: '先了解孩子在多伦多的学校、住处和需要的支持。',
@@ -134,16 +139,16 @@ export default function Tok12Fees ({ booking, counselling, planning, follow }) {
           <h2>服务与收费</h2>
           <a href={booking}>预约免费初次交流 · 20 分钟</a>
         </div>
-        <p className='tf-caption'>以下费用均以人民币标示。点开各项可查看服务范围。开始前，我们会确认工作内容、适用税费和应付总额。</p>
-        <div className='tf-list'>
+        <p className='tp-caption'>以下费用均以人民币标示。点开各项可查看服务范围。开始前，我们会确认工作内容、适用税费和应付总额。</p>
+        <div className='tp-rates'>
           {rows.map(({ title, amount, unit, intro, body, href, link }) => (
             <details key={title}>
               <summary>
-                <span className='tf-service'><b>{title}</b><span>{intro}</span></span>
-                <span className='tf-price'><b>{amount}</b><span>{unit}</span></span>
+                <span><b>{title}</b><span>{intro}</span></span>
+                <span className='tp-price'><b>{amount}</b><span>{unit}</span></span>
                 <i className='tp-mark' aria-hidden='true' />
               </summary>
-              <div className='tf-description'>
+              <div className='tp-detail'>
                 <p>{body}</p><a href={href}>{link}</a>
               </div>
             </details>
@@ -203,21 +208,11 @@ export default function Tok12Fees ({ booking, counselling, planning, follow }) {
 function FeesStyle () {
   return <style jsx global>{`
     main.tok-fees { --hero-pos:68% 54%; --hero-pos-s:98% center; }
-    main.tok-fees :is(.tf-heading,.tf-description,.tf-links) a { color:var(--tb-ink); font-size:1rem; text-decoration:underline; text-decoration-color:var(--tb-rule); text-underline-offset:6px; }
-    main.tok-fees :is(.tf-heading,.tf-description,.tf-links) a:hover { text-decoration-color:currentColor; }
+    main.tok-fees :is(.tf-heading,.tp-detail,.tf-links) a { color:var(--tb-ink); font-size:1rem; text-decoration:underline; text-decoration-color:var(--tb-rule); text-underline-offset:6px; }
+    main.tok-fees :is(.tf-heading,.tp-detail,.tf-links) a:hover { text-decoration-color:currentColor; }
 
     /* 费用表 */
     main.tok-fees .tf-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
-    main.tok-fees .tf-caption { margin:12px 0 30px; font-size:1rem; }
-    main.tok-fees .tf-list { border-top:1px solid var(--tb-rule); }
-    main.tok-fees .tf-list summary { display:grid; grid-template-columns:1fr auto 28px; gap:28px; padding:24px 0; }
-    main.tok-fees .tf-list b { display:block; font:700 var(--tb-h3)/1.45 var(--tb-serif); }
-    main.tok-fees .tf-price { text-align:right; white-space:nowrap; }
-    main.tok-fees .tf-price b { font-variant-numeric:tabular-nums; color:var(--tb-gold); }
-    main.tok-fees .tf-list span span { display:block; margin-top:5px; color:var(--tb-text); font-size:1rem; font-weight:400; }
-    main.tok-fees .tf-description { position:relative; max-width:48em; padding:0 3% 26px 1.3em; font-size:1rem; }
-    main.tok-fees .tf-description::before { content:""; position:absolute; top:4px; bottom:28px; left:0; width:2px; background:var(--tb-rule); }
-    main.tok-fees .tf-description a { display:inline-block; margin-top:10px; }
     main.tok-fees .tp-note { max-width:none; margin-top:1.4em; }
 
     /* 学期预算 */
@@ -256,11 +251,6 @@ function FeesStyle () {
     }
     @media (max-width:760px) {
       main.tok-fees .tf-heading { gap:6px 12px; }
-      main.tok-fees .tf-caption { margin:14px 0 20px; }
-      main.tok-fees .tf-list summary { grid-template-columns:1fr auto; gap:9px; padding:20px 0; }
-      main.tok-fees .tf-list .tp-mark { grid-column:2; grid-row:1; align-self:start; }
-      main.tok-fees .tf-price { grid-column:1/-1; display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 15px; text-align:left; }
-      main.tok-fees .tf-list .tf-price span { margin:0; font-size:.9375rem; }
     }
   `}</style>
 }
