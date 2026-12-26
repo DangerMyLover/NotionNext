@@ -277,6 +277,9 @@ function LayoutBase ({ children, customMenu, customNav }) {
   )
 }
 
+// 加入不可见的连接符，避免 K–12 在行尾被拆成两行。
+const keepTogether = text => String(text ?? '').replace(/K([–-])12/g, 'K\u2060$1\u206012')
+
 function Hero () {
   const title = plain(field('HERO_TITLE_1'))
   const split = title.indexOf('，') + 1
@@ -289,7 +292,7 @@ function Hero () {
             {split > 0 && <>{title.slice(0, split)}<br /></>}
             {title.slice(split)}
           </h1>
-          <p>{field('HERO_P_1')}</p>
+          <p>{keepTogether(field('HERO_P_1'))}</p>
           <div className='tb-actions'>
             <a className='tb-btn' href={safeLink(field('HERO_BUTTON_1_LINK'))}>{field('HERO_BUTTON_1_TEXT')}</a>
             <a className='tb-link' href={safeLink(field('HERO_BUTTON_2_LINK'))}>{field('HERO_BUTTON_2_TEXT')}</a>
