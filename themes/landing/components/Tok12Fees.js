@@ -1,6 +1,7 @@
 /* eslint-disable react/no-unknown-property */
 import React from 'react'
-import { money, readPrices } from '@/lib/tok12/prices'
+import { FREE, QUOTE, money, priceText, readPrices, readSpecials, withoutCharge } from '@/lib/tok12/prices'
+import { SPECIAL_NAMES } from './Tok12Special'
 
 const perVisit = (amount, count) => '每次' + (amount % count ? '约 ' : ' ') + money(amount / count)
 const getLevels = prices => [
@@ -30,6 +31,12 @@ const questions = [
   ['费用还可能包括哪些项目？', '付费测评、课程、活动、申请和公证等第三方费用没有计入表内。若有需要，我们会先说明用途和预估支出。另约的一对一谈话或软技能练习，也会在开始前单独确认内容和价格。'],
   ['如果要改期或中途停止，怎么处理？', '请尽早联系我们。确认服务前，我们会一起约定付款时间、改期方式，以及中途停止时如何处理已经完成和尚未开展的工作。']
 ]
+
+// 试算结果下方的说明。免费的部分不写金额。
+function budgetLine (base, hasPlan, count, amount) {
+  const plan = hasPlan ? '已有规划' + (base === null ? '' : '，无需再付规划费') : '初始规划 ' + priceText(base)
+  return plan + (count ? ' ＋ ' + count + ' 次跟进 ' + priceText(amount) : ' · 暂不跟进')
+}
 
 function Budget ({ prices, levels }) {
   return (
@@ -67,9 +74,9 @@ function Budget ({ prices, levels }) {
             <div className={'tf-type-' + p} key={p}>
               {levels.map(({ count, name, amount, note }, n) => (
                 <div className={'tf-result tf-n-' + n} key={name}>
-                  <strong>{money(base + amount)}</strong>
-                  <p>{base ? '初始规划 ' + money(base) : '已有规划，无需再付规划费'}{count ? ' ＋ ' + count + ' 次跟进 ' + money(amount) : ' · 暂不跟进'}</p>
-                  <p>{count ? name + ' · ' + perVisit(amount, count) + '。' : ''}{note}</p>
+                  <strong>{base + amount === 0 && (p === 0 || count) ? FREE : money(base + amount)}</strong>
+                  <p>{budgetLine(p === 1 && !prices.plan ? null : base, p === 1, count, amount)}</p>
+                  <p>{count ? name + (amount ? ' · ' + perVisit(amount, count) : '') + '。' : ''}{note}</p>
                 </div>
               ))}
             </div>
@@ -84,36 +91,44 @@ function Budget ({ prices, levels }) {
 export default function Tok12Fees ({ booking, counselling, planning, follow, special }) {
   const prices = readPrices()
   const levels = getLevels(prices)
+  const all = Object.values(prices)
+  const allFree = all.every(n => n === 0)
+  const anyFree = all.some(n => n === 0)
+  const consultFree = prices.consultation === 0
+  // 规划和跟进都免费时，试算没有意义，整块不显示。
+  const showBudget = prices.plan > 0 || levels.some(level => level.amount > 0)
+  const specials = Object.values(readSpecials(SPECIAL_NAMES))
+  const specialFree = specials.every(n => n === 0)
   const rows = [
     {
-      title: '家庭教育咨询', amount: money(prices.consultation), unit: '每次 60 分钟',
+      title: '家庭教育咨询', amount: priceText(prices.consultation), unit: '每次 60 分钟',
       intro: '有一个眼前的问题，想和人商量一下。',
       body: '例如，孩子下学期选哪门课？两所学校该怎么比较？我们会围绕约好的问题讨论家庭的考虑、可选的做法和下一步，提供简短建议。需要系统研究多条路径时，可以另行商量。',
       href: counselling, link: '看看可以聊些什么'
     },
     {
-      title: '整体教育规划', amount: money(prices.plan), unit: '一次性 · 标准方案',
+      title: '整体教育规划', amount: priceText(prices.plan), unit: '一次性 · 标准方案',
       intro: '想把孩子的兴趣、选课、升学和未来工作放在一起考虑。',
       body: '先听孩子和家长各自的想法，结合问卷、成绩和作品，研究约定的方向。标准方案比较两个主要方向，包含职业研究、课程与活动建议、资源链接、近期时间表和备选路径。我们会和家庭讨论初稿，再交付书面规划。只规划一个阶段或需要扩大研究范围，可以先议定报价。',
       href: planning, link: '了解规划过程与书面方案'
     },
     ...levels.slice(1).map(({ name, count, amount, note, detail }) => ({
       title: name + ' · 每学期 ' + count + ' 次',
-      amount: money(amount),
-      unit: '学期总价 · ' + perVisit(amount, count),
+      amount: priceText(amount),
+      unit: amount ? '学期总价 · ' + perVisit(amount, count) : '试运营期间',
       intro: note,
-      body: detail + ' 每次跟进约 50 分钟，费用包含会前查看资料和会后更新行动建议。',
-      href: count === 6 ? '#tf-budget' : follow,
-      link: count === 6 ? '比较三种跟进预算' : '看看我们怎样跟进'
+      body: detail + ' 每次跟进约 50 分钟，' + (amount ? '费用' : '') + '包含会前查看资料和会后更新行动建议。',
+      href: count === 6 && showBudget ? '#tf-budget' : follow,
+      link: count === 6 && showBudget ? '比较三种跟进预算' : '看看我们怎样跟进'
     })),
     {
-      title: '专项服务', amount: '单独报价', unit: '按项目商定',
+      title: '专项服务', amount: specialFree ? FREE : QUOTE, unit: specialFree ? '试运营期间' : '按项目商定',
       intro: '升学申请、转学、深入研究一个新方向，需要集中投入时间的事。',
-      body: '日常跟进中对规划的评估、讨论和调整，已经包含在订阅费用里。需要另外开展的工作，我们会先和您商量内容、时间和费用，由您决定是否需要。',
+      body: '日常跟进中对规划的评估、讨论和调整，已经包含在跟进服务里。需要另外开展的工作，我们会先和您商量内容、时间和费用，由您决定是否需要。',
       href: special, link: '看看专项服务包括什么'
     },
     {
-      title: '留学监护', amount: '单独报价', unit: '名额有限',
+      title: '留学监护', amount: QUOTE, unit: '名额有限',
       intro: '先了解孩子在多伦多的学校、住处和需要的支持。',
       body: '在核实适用要求、照护能力和应急安排前，我们不会承诺接收。若双方确认适合，再按服务期限和实际责任说明费用。',
       href: '#tf-care', link: '了解留学监护的责任'
@@ -130,7 +145,9 @@ export default function Tok12Fees ({ booking, counselling, planning, follow, spe
           <p>先聊聊您和孩子的需要，<br />再一起商量做哪些事、花多少钱。</p>
           <div className='tp-actions'>
             <a href='#tf-rates' className='tp-meet'>查看服务费用</a>
-            <a href='#tf-budget'>试算学期预算</a>
+            {showBudget
+              ? <a href='#tf-budget'>试算学期预算</a>
+              : <a href={booking}>预约免费初次交流</a>}
           </div>
         </div>
       </section>
@@ -139,7 +156,12 @@ export default function Tok12Fees ({ booking, counselling, planning, follow, spe
           <h2>服务与收费</h2>
           <a href={booking}>预约免费初次交流 · 20 分钟</a>
         </div>
-        <p className='tp-caption'>以下费用均以人民币标示。点开各项可查看服务范围。开始前，我们会确认工作内容、适用税费和应付总额。</p>
+        <p className='tp-caption'>
+          {anyFree && '目前是试运营阶段，标有“' + FREE + '”的服务不收取费用。'}
+          {allFree
+            ? '点开各项可查看服务范围。开始前，我们会先和您确认工作内容。'
+            : '以下费用均以人民币标示。点开各项可查看服务范围。开始前，我们会确认工作内容、适用税费和应付总额。'}
+        </p>
         <div className='tp-rates'>
           {rows.map(({ title, amount, unit, intro, body, href, link }) => (
             <details key={title}>
@@ -154,9 +176,9 @@ export default function Tok12Fees ({ booking, counselling, planning, follow, spe
             </details>
           ))}
         </div>
-        <p className='tp-note'>每学期为六个月。三档跟进均仅向已由 TOK12 完成初始规划的家庭开放。您可随时联系，另约咨询按次收费。</p>
+        <p className='tp-note'>每学期为六个月。三档跟进均仅向已由 TOK12 完成初始规划的家庭开放。您可随时联系{consultFree ? '，另约单次咨询' : '，另约咨询按次收费'}。</p>
       </section>
-      <Budget prices={prices} levels={levels} />
+      {showBudget && <Budget prices={prices} levels={levels} />}
       <section className='tp-width tp-split tp-pad tf-care' id='tf-care'>
         <img src='/tok12/fees/care.webp' width='1080' height='720' loading='lazy' className='tp-scene' alt='多伦多秋日的校园外，一位成年人和留学生边走边聊' />
         <div>
@@ -194,7 +216,7 @@ export default function Tok12Fees ({ booking, counselling, planning, follow, spe
         {questions.map(([title, body]) => (
           <details key={title}>
             <summary>{title}<i className='tp-mark' aria-hidden='true' /></summary>
-            <p>{body}</p>
+            <p>{withoutCharge(body, consultFree)}</p>
           </details>
         ))}
         <div className='tp-actions'>

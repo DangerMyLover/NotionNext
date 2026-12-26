@@ -6,6 +6,7 @@ import { useRouter } from 'next/router'
 import Loading from '@/components/Loading'
 import ArticleLock from '@/components/ArticleLock'
 import { siteConfig } from '@/lib/config'
+import { FREE, readPrices } from '@/lib/tok12/prices'
 import CONFIG from './config'
 import { Tok12Style } from './style'
 import { Tok12PageStyle } from './pageStyle'
@@ -358,6 +359,9 @@ function About () {
 }
 
 function Services ({ fees = false, inDialog = false }) {
+  // 首页只写收费方式，不写金额。对应价格在 Notion 里都是 0 时，改写成“暂时免费”。
+  const prices = readPrices()
+  const free = [prices.consultation, prices.plan, prices.one + prices.two + prices.six].map(n => n === 0)
   return (
     <section id={inDialog ? undefined : (fees ? 'fees' : 'services')} className={fees ? 'tb-tint' : ''}>
       <div className='tb-wrap tb-section'>
@@ -374,7 +378,7 @@ function Services ({ fees = false, inDialog = false }) {
                 <h3>{field(key + '_TITLE')}</h3>
                 {fees
                   ? <>
-                      <div className='tb-price'>{field(key + '_PRICE')}</div>
+                      <div className='tb-price'>{free[i - 1] ? FREE : field(key + '_PRICE')}</div>
                       <ul>{plain(field(key + '_CONTENT')).split(',').map(s => s.trim()).filter(Boolean)
                         .map((s, j) => <li key={j}>{s}</li>)}</ul>
                     </>

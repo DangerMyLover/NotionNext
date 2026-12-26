@@ -1,5 +1,6 @@
 /* eslint-disable react/no-unknown-property */
 import React from 'react'
+import { readPrices, withoutCharge } from '@/lib/tok12/prices'
 
 const questions = [
   ['兴趣和意愿', '最近有没有一件事，即使没人提醒，孩子也愿意一再花时间去做？回头看当初定下的目标，他还期待那样的生活吗？'],
@@ -107,6 +108,9 @@ function Choices ({ name, legend, rows, labels }) {
 }
 
 export default function Tok12FollowUp ({ planning, booking, fees }) {
+  const prices = readPrices()
+  const consultFree = prices.consultation === 0
+  const followFree = prices.one + prices.two + prices.six === 0
   return (
     <main className='tok-page tok-follow' lang='zh-CN' aria-labelledby='fu-title'>
       <FollowStyle />
@@ -129,7 +133,9 @@ export default function Tok12FollowUp ({ planning, booking, fees }) {
         <h2 className='tp-rule'>计划走了一段，还合适吗？</h2>
         <p>几个月前选课的时候，孩子很有把握。如今他依然喜欢物理，却每天写作业到很晚。下一学期，是再加一门有挑战的课，还是给他多留几个晚上，把真正喜欢的东西学透？</p>
         <p>我们会和孩子、家长一起回看当初做决定的理由。趁着还有选择，看看哪些值得坚持，哪些可以改变。</p>
-        <div className='fu-brief'>面向已由 TOK12 完成初始教育规划的家庭。<a href='#fu-subscribe'>按学期订阅，每期六个月</a><span>约定跟进之外的咨询，按次另行收费。</span></div>
+        <div className='fu-brief'>面向已由 TOK12 完成初始教育规划的家庭。<a href='#fu-subscribe'>按学期订阅，每期六个月</a><span>{followFree && consultFree
+          ? '目前是试运营阶段，跟进和单次咨询暂时免费。'
+          : consultFree ? '约定跟进之外，也可以另约单次咨询。' : '约定跟进之外的咨询，按次另行收费。'}</span></div>
       </section>
       <section className='tp-width tp-split fu-attention'>
         <div>
@@ -201,11 +207,11 @@ export default function Tok12FollowUp ({ planning, booking, fees }) {
           <div className='fu-terms'>
             <div><h3>一个学期，六个月</h3><p>按学期订阅。仅面向已经由 TOK12 完成初始教育规划的家庭。</p></div>
             <div><h3>按需要约定频率</h3><p>每学期可选 1 次、2 次或 6 次。可以在重要决定前集中回顾一次，期中和期末各谈一次，或在关键阶段每月跟进一次。</p></div>
-            <div><h3>随时可以问</h3><p>您随时可以联系我们。约定次数以外的咨询按单次另行收费。</p></div>
+            <div><h3>随时可以问</h3><p>您随时可以联系我们。{consultFree ? '约定次数以外，也可以另约单次咨询。' : '约定次数以外的咨询按单次另行收费。'}</p></div>
           </div>
           <div className='fu-faq'>
             <h2>家长常问的问题</h2>
-            <Fold rows={faq} />
+            <Fold rows={faq.map(([title, text]) => [title, withoutCharge(text, consultFree)])} />
           </div>
         </div>
       </section>

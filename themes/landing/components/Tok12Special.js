@@ -1,8 +1,8 @@
 /* eslint-disable react/no-unknown-property */
 import React from 'react'
-import { money, readSpecials } from '@/lib/tok12/prices'
+import { FREE, QUOTE, money, readSpecials } from '@/lib/tok12/prices'
 
-// key 对应 Notion 配置表里的“价格_专项_…”。价格填 0 时显示“单独报价”，停用这一行就不显示这一项。
+// key 对应 Notion 配置表里的“价格_专项_…”。填 0 显示“暂时免费”，填“单独报价”就显示单独报价，停用这一行则不显示这一项。
 const services = [
   {
     key: '留学与升学申请',
@@ -40,6 +40,8 @@ const services = [
   }
 ]
 
+export const SPECIAL_NAMES = services.map(s => s.key)
+
 const scope = [
   ['大学申请', '讨论要不要申请美国的大学', '制定并推进一份完整的美国大学申请方案'],
   ['换个方向', '孩子不想学物理了，一起聊聊别的可能', '对几个全新的职业方向分别做深入研究'],
@@ -61,8 +63,11 @@ const declines = [
 ]
 
 export default function Tok12Special ({ booking, planning, fees, follow }) {
-  const prices = readSpecials(services.map(s => s.key))
+  const prices = readSpecials(SPECIAL_NAMES)
   const shown = services.filter(s => prices[s.key] !== undefined)
+  const anyFree = shown.some(s => prices[s.key] === 0)
+  const allFree = shown.every(s => prices[s.key] === 0)
+  const label = n => n === 0 ? FREE : (n === null ? QUOTE : money(n) + ' 起')
   return (
     <main className='tok-page tok-special' lang='zh-CN' aria-labelledby='sp-title'>
       <SpecialStyle />
@@ -88,13 +93,13 @@ export default function Tok12Special ({ booking, planning, fees, follow }) {
 
       <section className='tp-width sp-services' id='sp-services'>
         <h2>我们可以一起做些什么？</h2>
-        <p className='tp-caption'>点开各项可查看具体内容。费用以人民币标示，按实际工作内容确定。</p>
+        <p className='tp-caption'>{anyFree && '目前是试运营阶段，标有“' + FREE + '”的服务不收取费用。'}点开各项可查看具体内容。{!allFree && '费用以人民币标示，按实际工作内容确定。'}</p>
         <div className='tp-rates'>
           {shown.map(({ key, intro, body, note }) => (
             <details key={key}>
               <summary>
                 <span><b>{key}</b><span>{intro}</span></span>
-                <span className='tp-price'><b>{prices[key] ? money(prices[key]) + ' 起' : '单独报价'}</b></span>
+                <span className='tp-price'><b>{label(prices[key])}</b></span>
                 <i className='tp-mark' aria-hidden='true' />
               </summary>
               <div className='tp-detail'><p>{body}</p>{note && <p>{note}</p>}</div>
